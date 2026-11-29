@@ -43,6 +43,32 @@ pub fn rack_facing<'a>(
     })
 }
 
+/// Transient state for a single rider's flight. A saved broom starts a new flight.
+#[derive(Clone, Debug)]
+pub struct Flight {
+    pub rider: u128,
+    pub mastery: u8,
+    pub untrained_ticks: u8,
+    pub stall_ticks: Option<u8>,
+}
+
+pub const STALL_TICKS: u8 = 10;
+
+impl Flight {
+    fn speed_factor(&self) -> f64 {
+        if self.mastery == 0 { 0.5 } else { 1.0 }
+    }
+
+    fn stall_brake(&self) -> Option<f64> {
+        let remaining = STALL_TICKS.saturating_sub(self.stall_ticks?);
+        Some(if remaining == 0 {
+            0.0
+        } else {
+            f64::from(remaining - 1) / f64::from(remaining)
+        })
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Family {
     Magic,
@@ -143,7 +169,13 @@ pub(super) fn tick(
         return false;
     }
     mob.no_gravity = false;
-    if let Some(rider) = mob.rider {
+    let flight = mob.extra.broom_flight.as_ref();
+    let flying = mob.rider.is_some() && flight.is_none_or(|flight| flight.stall_ticks.is_none());
+    if let Some(brake) = mob.rider.and_then(|_| flight.and_then(Flight::stall_brake)) {
+        mob.velocity = mob.velocity.scale(brake);
+        mob.extra.broom_was_ascending = false;
+    } else if let Some(rider) = mob.rider {
+        let speed_factor = flight.map_or(1.0, Flight::speed_factor);
         let yaw = f64::from(rider.yaw).to_radians();
         let forward = Vec3::new(-yaw.sin(), 0.0, yaw.cos());
         let left = Vec3::new(yaw.cos(), 0.0, yaw.sin());
@@ -164,6 +196,7 @@ pub(super) fn tick(
             speed += if variant.upgraded { 0.099 } else { 0.066 };
         }
 
+        speed *= speed_factor;
         let mut horizontal = Vec3::new(current.x, 0.0, current.z);
         if strength > 0.0001 {
             let target = wish.normalize().scale(speed * strength);
@@ -180,20 +213,21 @@ pub(super) fn tick(
                 -0.024 + 0.021 * lift
             };
         if rider.jumping {
-            y += if variant.upgraded { 0.054 } else { 0.045 };
+            y += speed_factor * if variant.upgraded { 0.054 } else { 0.045 };
         }
         if rider.sprint {
-            y -= if variant.upgraded { 0.063 } else { 0.0522 };
+            y -= speed_factor * if variant.upgraded { 0.063 } else { 0.0522 };
         }
         y -= f64::from(rider.pitch).to_radians().sin().clamp(-0.45, 0.55)
             * f64::from(rider.forward.max(0.0))
-            * 0.0288;
+            * 0.0288
+            * speed_factor;
         y = y.clamp(
             if water { -0.24 } else { -0.48 },
-            if variant.upgraded { 0.31 } else { 0.26 },
+            speed_factor * if variant.upgraded { 0.31 } else { 0.26 },
         );
         if mob.on_ground && rider.jumping {
-            y = y.max(if variant.upgraded { 0.1305 } else { 0.1125 });
+            y = y.max(speed_factor * if variant.upgraded { 0.1305 } else { 0.1125 });
         }
         mob.velocity = Vec3::new(horizontal.x, y, horizontal.z);
         if variant.family == Family::Ender
@@ -211,8 +245,8 @@ pub(super) fn tick(
             let lift = if variant.upgraded { 0.198 } else { 0.162 };
             mob.velocity = mob
                 .velocity
-                .add_vector(dash_direction.scale(thrust))
-                .add_vector(Vec3::new(0.0, lift, 0.0));
+                .add_vector(dash_direction.scale(thrust * speed_factor))
+                .add_vector(Vec3::new(0.0, lift * speed_factor, 0.0));
             mob.extra.broom_dash_cooldown = if variant.upgraded { 30 } else { 44 };
         }
         mob.extra.broom_was_ascending = rider.jumping;
@@ -247,6 +281,7 @@ pub(super) fn tick(
             mob.velocity.y = safe.y;
         }
     } else {
+        mob.extra.broom_flight = None;
         mob.extra.broom_was_ascending = false;
         mob.velocity.x *= 0.65;
         mob.velocity.y = (mob.velocity.y - 0.05).max(-0.55);
@@ -255,7 +290,7 @@ pub(super) fn tick(
     mob.fall_distance = 0.0;
     mob.do_move(w, level, events, &mut horizon_world::move_gate::MoveGate::default());
     mob.fall_distance = 0.0;
-    if mob.rider.is_some() && !mob.on_ground && mob.age % 3 == 0 {
+    if flying && !mob.on_ground && mob.age % 3 == 0 {
         let kind = match variant.family {
             Family::Magic => "minecraft:enchant",
             Family::Fire => "minecraft:flame",

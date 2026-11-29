@@ -588,6 +588,9 @@ impl Game<'_> {
         } else {
             i
         };
+        if !self.tick_broom_flight(i) {
+            return true;
+        }
         self.magic_broom_passives(i);
         let strafe = f32::from(u8::from(keys.left)) - f32::from(u8::from(keys.right));
         let forward = f32::from(u8::from(keys.forward)) - f32::from(u8::from(keys.backward));
@@ -714,6 +717,7 @@ impl Game<'_> {
             return;
         };
         m.rider = None;
+        m.extra.broom_flight = None;
         if m.species() == Species::HappyGhast {
             let id = m.id;
             self.dismount_happy_ghast(id);

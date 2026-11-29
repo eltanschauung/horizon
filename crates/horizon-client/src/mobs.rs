@@ -1087,6 +1087,7 @@ pub struct Extra {
     pub party_jukebox: Option<[i32; 3]>,
     /// The owner's UUID: a tamed animal's, or the reference a vex was loaded with.
     /// Ender Broom dash state. A parked broom clears the input edge.
+    pub broom_flight: Option<magic_brooms::Flight>,
     pub broom_dash_cooldown: u8,
     pub broom_was_ascending: bool,
     pub owner: Option<[i32; 4]>,

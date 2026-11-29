@@ -7,7 +7,7 @@ use horizon_client::{
     items::ItemStack,
     mobs::{
         Damage, DamageKind, Mob,
-        magic_brooms::{Family, NAMESPACE, Variant, rack_facing, rack_marker, stored_rack_slot},
+        magic_brooms::{Family, Flight, NAMESPACE, STALL_TICKS, Variant, rack_facing, rack_marker, stored_rack_slot},
     },
     particles::{ParticleOptions, ParticleType},
     text::Text,
@@ -15,9 +15,29 @@ use horizon_client::{
 use horizon_core::{
     geometry::{Aabb, Vec3},
     position::BlockPos,
+    random::RandomSource,
 };
 use horizon_world::registry::{BlockRegistry, BlockStateId};
 use std::{borrow::Cow, sync::Arc};
+
+// Lunatic's synced passive-spell attachment. Only this passive is used by brooms.
+type PassiveLevels = std::collections::BTreeMap<String, u8>;
+static PASSIVES: mod_api::AttachmentType<PassiveLevels> = mod_api::AttachmentType {
+    namespace: "lunatic",
+    name: "passive_spells",
+    default: PassiveLevels::new,
+    codec: Some(mod_api::AttachmentCodec {
+        encode: |levels| Ok(levels.iter().map(|(id, &level)| {
+            (id.as_str().into(), mod_api::Tag::Byte(level as i8))
+        }).collect()),
+        decode: |raw| Ok(raw.iter().filter_map(|(key, tag)| {
+            let mod_api::Tag::Byte(level @ 1..=5) = *tag else { return None };
+            Some((key.to_string().ok()?, level as u8))
+        }).collect()),
+    }),
+    copy_on_death: true,
+    sync: true,
+};
 
 const FAMILY_NAMES: [&str; 6] = ["fire", "ice", "lightning", "ender", "grove", "tide"];
 const CATALYSTS: [&str; 6] = [
@@ -463,6 +483,55 @@ impl Game<'_> {
                 except: None,
                 entity: None,
             });
+    }
+
+    fn broom_mastery(&self) -> u8 {
+        let holder = self.remote.as_ref().map(|remote| mod_api::Holder::Player(remote.profile()));
+        let attachments = match (&self.remote, holder) {
+            (Some(remote), Some(holder)) => remote.attachments.get(&holder),
+            _ => Some(&self.player_state.attachments),
+        };
+        attachments
+            .and_then(|map| map.entry(PASSIVES.namespace, PASSIVES.name).ok().flatten())
+            .and_then(|entry| entry.read(&PASSIVES).ok())
+            .and_then(|levels| levels.get("lunatic:broom_mastery"))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// Run once on the authoritative rider's turn, before its mount handles input.
+    /// False means the rider was sent through the normal dismount path.
+    pub(super) fn tick_broom_flight(&mut self, index: usize) -> bool {
+        if self.remote.is_some() || Variant::of(&self.mobs[index].kind.id).is_none() {
+            return true;
+        }
+        let rider = self.native_acting_id();
+        let mastery = self.broom_mastery();
+        let flight = &mut self.mobs[index].extra.broom_flight;
+        if flight.as_ref().is_none_or(|flight| flight.rider != rider) {
+            *flight = Some(Flight {
+                rider,
+                mastery,
+                untrained_ticks: 60 + self.world.random.next_int_bound(81).unwrap_or(0) as u8,
+                stall_ticks: None,
+            });
+        }
+        let flight = flight.as_mut().unwrap();
+        flight.mastery = mastery;
+        if let Some(elapsed) = &mut flight.stall_ticks {
+            *elapsed = elapsed.saturating_add(1).min(STALL_TICKS);
+            if *elapsed == STALL_TICKS {
+                self.dismount_mount();
+                return self.riding.is_some();
+            }
+        } else if mastery == 0 {
+            if flight.untrained_ticks == 0 {
+                flight.stall_ticks = Some(0);
+            } else {
+                flight.untrained_ticks -= 1;
+            }
+        }
+        true
     }
 
     pub(super) fn has_broom_night_vision(&self) -> bool {
