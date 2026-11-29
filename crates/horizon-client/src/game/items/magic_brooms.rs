@@ -94,6 +94,7 @@ enum StationCue {
     Bristles,
     Infuse,
     Upgrade,
+    Assembled,
     Collect,
 }
 
@@ -105,6 +106,7 @@ impl StationCue {
             Self::Bristles => ("minecraft:block.grass.place", 0.72, 7),
             Self::Infuse => ("minecraft:block.enchantment_table.use", 1.15, 14),
             Self::Upgrade => ("minecraft:block.amethyst_block.chime", 1.3, 14),
+            Self::Assembled => ("minecraft:block.smithing_table.use", 1.15, 17),
             Self::Collect => ("minecraft:entity.experience_orb.pickup", 1.28, 10),
         }
     }
@@ -319,7 +321,7 @@ impl Game<'_> {
                     Cow::Borrowed("empty"),
                     Some(format!("{NAMESPACE}:broom_{variant}")),
                     "Broom assembled!",
-                    StationCue::Collect,
+                    StationCue::Assembled,
                 )
             }
             ("broom_workbench", family, _)
