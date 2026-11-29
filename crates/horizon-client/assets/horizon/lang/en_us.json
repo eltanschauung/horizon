@@ -1,4 +1,5 @@
 {
+  "horizon.broom.requires_mastery": "This requires Broom Mastery II.",
   "horizon.magic.cost": "Cost: ",
   "horizon.magic.requires_one_level": "Requires 1 experience level.",
   "horizon.magic.requires_levels": "Requires %s experience levels.",

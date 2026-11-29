@@ -181,6 +181,7 @@ pub(super) fn tick(
         mob.extra.broom_was_ascending = false;
     } else if let Some(rider) = mob.rider {
         let speed_factor = flight.map_or(1.0, Flight::speed_factor);
+        let special = flight.is_some_and(|flight| flight.mastery >= 2);
         let yaw = f64::from(rider.yaw).to_radians();
         let forward = Vec3::new(-yaw.sin(), 0.0, yaw.cos());
         let left = Vec3::new(yaw.cos(), 0.0, yaw.sin());
@@ -191,13 +192,13 @@ pub(super) fn tick(
         let current = mob.velocity;
         let water = variant.family == Family::Tide && w.fluids(mob.bounds(), mob.eye_y()).in_water;
         let mut speed = variant.cruise();
-        if water {
+        if water && special {
             speed *= if variant.upgraded { 1.32 } else { 1.22 };
         }
         if rider.forward < 0.0 {
             speed *= 0.58;
         }
-        if rider.sprint && variant.family == Family::Ender {
+        if special && rider.sprint && variant.family == Family::Ender {
             speed += if variant.upgraded { 0.099 } else { 0.066 };
         }
 
@@ -235,7 +236,8 @@ pub(super) fn tick(
             y = y.max(speed_factor * if variant.upgraded { 0.1305 } else { 0.1125 });
         }
         mob.velocity = Vec3::new(horizontal.x, y, horizontal.z);
-        if variant.family == Family::Ender
+        if special
+            && variant.family == Family::Ender
             && rider.jumping
             && !mob.extra.broom_was_ascending
             && !mob.on_ground

@@ -620,7 +620,7 @@ impl Game<'_> {
     }
 
     pub(super) fn has_broom_night_vision(&self) -> bool {
-        self.mount_index()
+        self.broom_mastery() >= 2 && self.mount_index()
             .map(|index| &self.mobs[index])
             .is_some_and(|broom| {
                 broom.alive() && Variant::of(&broom.kind.id).is_some_and(|variant| variant.upgraded)
@@ -632,6 +632,11 @@ impl Game<'_> {
         let Some(variant) = Variant::of(&broom.kind.id) else {
             return;
         };
+        if self.broom_mastery() < 2
+            || broom.extra.broom_flight.as_ref().is_some_and(|flight| flight.stall_ticks.is_some())
+        {
+            return;
+        }
         let tick = self.world.game_time;
         if tick % 20 == 0 {
             if variant.family == Family::Tide {
@@ -664,6 +669,13 @@ impl Game<'_> {
             || stack.item.as_ref() != format!("{NAMESPACE}:{}_scroll", family_name(variant.family))
         {
             return false;
+        }
+        if self.broom_mastery() < 2 {
+            self.send_overlay_message(Text::tr("horizon.broom.requires_mastery", &[]));
+            return true;
+        }
+        if self.mobs[index].extra.broom_flight.as_ref().is_some_and(|flight| flight.stall_ticks.is_some()) {
+            return true;
         }
         let at = self.mobs[index].position;
         let id = self.mobs[index].id;
