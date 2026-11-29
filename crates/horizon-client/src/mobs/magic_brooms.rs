@@ -57,7 +57,11 @@ pub const STALL_TICKS: u8 = 10;
 
 impl Flight {
     fn speed_factor(&self) -> f64 {
-        if self.mastery == 0 { 0.5 } else { 1.0 }
+        match self.mastery {
+            0 => 0.5,
+            1 => 0.8,
+            _ => 1.0,
+        }
     }
 
     fn stall_brake(&self) -> Option<f64> {
