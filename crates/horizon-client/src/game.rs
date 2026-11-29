@@ -1267,8 +1267,8 @@ struct Game<'a> {
     riding_cart_sounds: Option<u32>,
     /// The happy ghast its riding sound was started for (`LocalPlayer.startRiding`).
     riding_sound: Option<u32>,
-    /// `LocalPlayer.wasFallFlying` for the elytra's flying sound.
-    was_fall_flying: bool,
+    /// Whether the local flight wind loop was active on the previous tick.
+    was_flight_wind_active: bool,
     /// Bees whose buzz is playing, and whether it is the aggressive one.
     bee_sounds: HashMap<u32, bool>,
     /// Guardians whose attack hum is playing.
@@ -10705,7 +10705,7 @@ impl<'a> Game<'a> {
             cart_sounds: HashSet::new(),
             riding_cart_sounds: None,
             riding_sound: None,
-            was_fall_flying: false,
+            was_flight_wind_active: false,
             bee_sounds: HashMap::new(),
             guardian_sounds: HashSet::new(),
             guardian_look_scratch: Vec::new(),

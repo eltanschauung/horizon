@@ -183,7 +183,7 @@ impl Game<'_> {
         let (vehicle, carts) = self.start_cart_sounds();
         let mobs = self.start_mob_sounds();
         let ridden = self.start_riding_sound();
-        let (player_position, player_speed_sqr, player_fall_flying) =
+        let (player_position, mut player_speed_sqr, player_fall_flying) =
             self.player.as_ref().map_or(([0.0; 3], 0.0, false), |p| {
                 let at = p.position;
                 (
@@ -192,13 +192,20 @@ impl Game<'_> {
                     p.fall_flying,
                 )
             });
-        // LocalPlayer.onSyncedDataUpdated: starting to glide starts the
-        // elytra's flying sound.
-        if player_fall_flying && !self.was_fall_flying {
+        let broom = self.mount_index().map(|index| &self.mobs[index]).filter(|mob| {
+            mob.alive() && horizon_client::mobs::magic_brooms::Variant::of(&mob.kind.id).is_some()
+        });
+        if let Some(broom) = broom {
+            // The rider's own velocity is zero while seated. Use the vehicle's
+            // movement, including the position updates on remote clients.
+            player_speed_sqr = broom.position.subtract(broom.previous).length_squared();
+        }
+        let wind_active = player_fall_flying || broom.is_some();
+        if wind_active && !self.was_flight_wind_active {
             let instance = SoundInstance::elytra(player_position, random_source::create());
             self.audio.play_instance(instance, false);
         }
-        self.was_fall_flying = player_fall_flying;
+        self.was_flight_wind_active = wind_active;
         let ctx = TickContext {
             player_underwater: self.ambience.was_underwater(),
             player_removed: self.player.is_none(),
@@ -208,7 +215,7 @@ impl Game<'_> {
             frozen: !self.clock.runs_normally(),
             player_position,
             player_speed_sqr,
-            player_fall_flying,
+            player_fall_flying: wind_active,
             ridden,
             camera_position: self.audio.listener,
         };
