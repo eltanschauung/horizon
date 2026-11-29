@@ -548,7 +548,7 @@ impl Game<'_> {
             return true;
         }
         flight.moving_ticks += u8::from(moving);
-        if flight.moving_ticks >= 40 {
+        if flight.moving_ticks >= 20 * (2 + mastery) {
             flight.moving_ticks = 0;
             if self.spend_broom_xp() {
                 self.stall_broom(index);
