@@ -507,12 +507,15 @@ impl Game<'_> {
         }
         let rider = self.native_acting_id();
         let mastery = self.broom_mastery();
-        let flight = &mut self.mobs[index].extra.broom_flight;
+        let broom = &mut self.mobs[index];
+        let moving = broom.position.subtract(broom.previous).length_squared() > 0.0001;
+        let flight = &mut broom.extra.broom_flight;
         if flight.as_ref().is_none_or(|flight| flight.rider != rider) {
             *flight = Some(Flight {
                 rider,
                 mastery,
                 untrained_ticks: 60 + self.world.random.next_int_bound(81).unwrap_or(0) as u8,
+                moving_ticks: 0,
                 stall_ticks: None,
             });
         }
@@ -524,14 +527,46 @@ impl Game<'_> {
                 self.dismount_mount();
                 return self.riding.is_some();
             }
-        } else if mastery == 0 {
+            return true;
+        }
+        if mastery == 0 {
             if flight.untrained_ticks == 0 {
                 flight.stall_ticks = Some(0);
-            } else {
-                flight.untrained_ticks -= 1;
+                return true;
+            }
+            flight.untrained_ticks -= 1;
+        }
+        if self.experience.level == 0 && self.experience.progress <= 0.0 {
+            flight.stall_ticks = Some(0);
+            return true;
+        }
+        flight.moving_ticks += u8::from(moving);
+        if flight.moving_ticks >= 40 {
+            flight.moving_ticks = 0;
+            if self.spend_broom_xp() {
+                self.mobs[index].extra.broom_flight.as_mut().unwrap().stall_ticks = Some(0);
             }
         }
         true
+    }
+
+    /// Spend a tenth of a level, retaining the rest of the XP bar. Returns true
+    /// when there is no experience left to power the broom.
+    fn spend_broom_xp(&mut self) -> bool {
+        let old_level = self.experience.level;
+        let remaining = f64::from(self.experience.progress) - 0.1;
+        // XP progress is an f32. Snap the small residue left after ten payments.
+        const EPSILON: f64 = 0.000001;
+        if remaining >= -EPSILON {
+            self.experience.progress = if remaining < EPSILON { 0.0 } else { remaining as f32 };
+        } else if old_level > 0 {
+            self.experience.level -= 1;
+            self.experience.progress = (1.0 + remaining) as f32;
+            self.native_player_level_changed(old_level);
+        } else {
+            self.experience.progress = 0.0;
+        }
+        self.experience.level == 0 && self.experience.progress == 0.0
     }
 
     pub(super) fn has_broom_night_vision(&self) -> bool {

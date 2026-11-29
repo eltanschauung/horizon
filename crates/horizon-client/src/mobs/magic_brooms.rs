@@ -49,6 +49,7 @@ pub struct Flight {
     pub rider: u128,
     pub mastery: u8,
     pub untrained_ticks: u8,
+    pub moving_ticks: u8,
     pub stall_ticks: Option<u8>,
 }
 
