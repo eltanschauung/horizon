@@ -558,10 +558,36 @@ impl Game<'_> {
         flight.moving_ticks += u8::from(moving);
         if flight.moving_ticks >= 20 * (2 + mastery) {
             flight.moving_ticks = 0;
-            if self.spend_broom_xp() {
+            let exhausted = self.spend_broom_xp();
+            if self.wear_broom(index) {
+                return false;
+            }
+            if exhausted {
                 self.stall_broom(index);
             }
         }
+        true
+    }
+
+    /// Wear the placed item as well as the inventory stack it turns back into.
+    /// A broken broom is removed, with the normal dismount and item break cue.
+    fn wear_broom(&mut self, index: usize) -> bool {
+        let broom = &self.mobs[index];
+        let mut stack = broom.extra.main_hand_stack().cloned()
+            .unwrap_or_else(|| ItemStack::new(&broom.kind.id, 1));
+        let max = self.items().stack_max_damage(&stack);
+        if max == 0 {
+            return false;
+        }
+        stack.damage = stack.damage.saturating_add(1);
+        if stack.damage < max {
+            self.mobs[index].extra.set_main_hand_stack(Some(stack));
+            return false;
+        }
+        let at = broom.center();
+        self.dismount_mount();
+        self.mobs[index].removed = true;
+        self.broom_station_effect(at, ParticleType::Poof, 16, "minecraft:entity.item.break", 1.0);
         true
     }
 
