@@ -524,30 +524,46 @@ impl Game<'_> {
         if let Some(elapsed) = &mut flight.stall_ticks {
             *elapsed = elapsed.saturating_add(1).min(STALL_TICKS);
             if *elapsed == STALL_TICKS {
+                let at = self.mobs[index].center();
                 self.dismount_mount();
-                return self.riding.is_some();
+                if self.riding.is_none() {
+                    self.broom_station_effect(
+                        at, ParticleType::Poof, 16,
+                        "minecraft:block.fire.extinguish", 0.83,
+                    );
+                    return false;
+                }
             }
             return true;
         }
         if mastery == 0 {
             if flight.untrained_ticks == 0 {
-                flight.stall_ticks = Some(0);
+                self.stall_broom(index);
                 return true;
             }
             flight.untrained_ticks -= 1;
         }
         if self.experience.level == 0 && self.experience.progress <= 0.0 {
-            flight.stall_ticks = Some(0);
+            self.stall_broom(index);
             return true;
         }
         flight.moving_ticks += u8::from(moving);
         if flight.moving_ticks >= 40 {
             flight.moving_ticks = 0;
             if self.spend_broom_xp() {
-                self.mobs[index].extra.broom_flight.as_mut().unwrap().stall_ticks = Some(0);
+                self.stall_broom(index);
             }
         }
         true
+    }
+
+    fn stall_broom(&mut self, index: usize) {
+        let broom = &mut self.mobs[index];
+        broom.extra.broom_flight.as_mut().unwrap().stall_ticks = Some(0);
+        let at = broom.center();
+        self.broom_station_effect(
+            at, ParticleType::Smoke, 12, "minecraft:block.redstone_torch.burnout", 0.8,
+        );
     }
 
     /// Spend a tenth of a level, retaining the rest of the XP bar. Returns true
