@@ -234,6 +234,30 @@ impl Game<'_> {
             );
         }
     }
+    /// Check whether this player's current character can receive a catalog spell.
+    pub(super) fn magic_can_grant_spell(&self, player: u128, character: &str, spell: &str) -> bool {
+        self.pack.magic_catalog.spells.contains_key(spell)
+            && self.magic.actors.get(&player).is_some_and(|actor| {
+                actor.writable
+                    && actor.ledger.character.as_deref() == Some(character)
+                    && (actor.ledger.contains(spell) || actor.ledger.slots.iter().any(Option::is_none))
+            })
+    }
+
+    pub(super) fn magic_grant_spell(&mut self, player: u128, character: &str, spell: &str) {
+        if !self.magic_can_grant_spell(player, character, spell)
+            || self.magic.actors[&player].ledger.contains(spell)
+        {
+            return;
+        }
+        let mut actor = self.magic.actors.remove(&player).unwrap();
+        if actor.ledger.grant(&[spell.into()], &self.pack.magic_catalog) {
+            self.magic_save(&actor.ledger);
+            self.magic_update(player, &actor, false, None, None);
+        }
+        self.magic.actors.insert(player, actor);
+    }
+
     pub(super) fn magic_player_pre(&mut self) {
         if self.remote.is_some() || self.pack.magic_catalog.page.is_none() || self.player.is_none()
         {
