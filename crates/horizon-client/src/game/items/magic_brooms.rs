@@ -163,6 +163,7 @@ impl Game<'_> {
         broom.extra.set_main_hand_stack(Some(stack));
         self.consume_held();
         self.swing_arm();
+        self.broom_sound(at, "minecraft:block.wood.place", 1.15);
         true
     }
 
@@ -198,6 +199,7 @@ impl Game<'_> {
             self.spawn_item(left, at, [0.0, 0.15, 0.0], 10);
         }
         self.swing_arm();
+        self.broom_sound(at, "minecraft:item.armor.equip_leather", 1.15);
     }
 
     pub(super) fn interact_magic_broom(&mut self, index: usize) -> bool {
@@ -469,6 +471,10 @@ impl Game<'_> {
             count,
             randomization: 0,
         });
+        self.broom_sound(at, sound, pitch);
+    }
+
+    fn broom_sound(&mut self, at: [f64; 3], sound: &str, pitch: f32) {
         self.audio.play(sound, Some(at), 0.85, pitch);
         self.creatures
             .lan_sounds
