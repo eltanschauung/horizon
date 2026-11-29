@@ -357,7 +357,7 @@ impl Game<'_> {
         self.as_guest(conn, |game| {
             let rest = game.mending(value);
             if rest > 0 {
-                game.give_experience_points(rest.min(i32::MAX as u32) as i32);
+                game.award_experience_points(rest.min(i32::MAX as u32) as i32);
             }
         });
     }

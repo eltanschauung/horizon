@@ -117,6 +117,7 @@ pub struct Character {
     pub size: f32,
     pub health: f32,
     pub hunger: i32,
+    pub xp_mult: f64,
     #[serde(skip_serializing_if = "flat_chest")]
     pub chest: f32,
     #[serde(default)]
@@ -152,6 +153,8 @@ struct CharacterDefinition {
     health: f32,
     #[serde(default = "default_hunger", deserialize_with = "character_hunger")]
     hunger: i32,
+    #[serde(default = "default_xp_mult")]
+    xp_mult: f64,
     #[serde(default = "default_chest", deserialize_with = "character_chest")]
     chest: f32,
     #[serde(default)]
@@ -170,6 +173,9 @@ struct CharacterDefinition {
     character_chat: bool,
     #[serde(default)]
     color: Option<String>,
+}
+fn default_xp_mult() -> f64 {
+    1.50
 }
 fn default_character_model() -> Model {
     Model::Slim
@@ -194,6 +200,11 @@ impl From<CharacterDefinition> for Character {
             size: value.size,
             health: value.health,
             hunger: value.hunger,
+            xp_mult: if value.xp_mult.is_finite() && value.xp_mult > 0.0 {
+                value.xp_mult
+            } else {
+                default_xp_mult()
+            },
             chest: if value.model == Model::Slim {
                 value.chest
             } else {
@@ -418,6 +429,17 @@ pub fn save(instance: &Path, character: &Character) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn character_xp_multiplier_defaults_and_can_be_overridden() {
+        let mut row = serde_json::json!({"id":"lunatic:test", "name":"Test"});
+        let character = |row| serde_json::from_value::<Character>(row).unwrap();
+        assert_eq!(character(row.clone()).xp_mult, 1.5);
+        row["xp_mult"] = serde_json::json!(2.0);
+        assert_eq!(character(row.clone()).xp_mult, 2.0);
+        row["xp_mult"] = serde_json::json!(-1.0);
+        assert_eq!(character(row).xp_mult, 1.5);
+    }
+
     #[test]
     fn chest_defaults_clamps_and_excludes_wide_models() {
         let base = serde_json::json!({"id":"lunatic:test", "name":"Test"});

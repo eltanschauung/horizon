@@ -1,4 +1,8 @@
 {
+  "horizon.magic.cost": "Cost: ",
+  "horizon.magic.requires_one_level": "Requires 1 experience level.",
+  "horizon.magic.requires_levels": "Requires %s experience levels.",
+  "horizon.magic.requires_hunger": "Requires %s hunger points.",
   "horizon.no_resources.title": "No prepared game files",
   "horizon.no_resources.prepare": "Prepare them with horizon-prepare --prepare, or pass --resources <folder>.",
   "horizon.no_resources.looked_in": "No prepared game files in %s",

@@ -156,7 +156,7 @@ impl Game<'_> {
             };
             if rest > 0 {
                 // `rest` is at most `points`, which fits an int.
-                game.give_experience_points(rest as i32);
+                game.award_experience_points(rest as i32);
             }
         })
     }

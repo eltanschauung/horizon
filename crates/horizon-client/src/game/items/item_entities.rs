@@ -671,7 +671,7 @@ impl Game<'_> {
             );
         }
         if gained > 0 {
-            self.give_experience_points(gained as i32);
+            self.award_experience_points(gained as i32);
         }
     }
 

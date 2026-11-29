@@ -4,7 +4,7 @@ use super::{Dim, Game, Screen};
 use horizon_client::{
     effects::EffectInstance,
     hud::{HudBatch, rgba},
-    magic::{self, Kind, Ledger, Phase, Request, Spell, Update},
+    magic::{self, Cost, Kind, Ledger, Phase, Request, Spell, Update},
     particles::{ParticleOptions, ParticleType},
 };
 use horizon_core::nbt::Tag;
@@ -332,10 +332,8 @@ impl Game<'_> {
                                 error = Some("Finish your current spell first.".into());
                             } else if actor.bat.is_none() && spell.kind == Kind::BatCancel {
                                 error = Some("You are already in your normal form.".into());
-                            } else if spell.kind != Kind::BatCancel
-                                && self.player.as_ref().unwrap().health.food.food < spell.hunger
-                            {
-                                error = Some(format!("Requires {} hunger points.", spell.hunger));
+                            } else if let Some(reason) = self.magic_cost_error(&spell) {
+                                error = Some(reason);
                             } else if spell.kind == Kind::Bat {
                                 actor.bat = self.bat_start(player, actor.character.clone(), &spell);
                                 started = actor.bat.is_some();
@@ -343,13 +341,7 @@ impl Game<'_> {
                                     error = Some("Bat Transformation is unavailable.".into());
                                 }
                             } else {
-                                let body = self.player.as_mut().unwrap();
-                                body.health.food.food = body.health.food.food.saturating_sub(spell.hunger).max(0);
-                                body.health.food.saturation = body
-                                    .health
-                                    .food
-                                    .saturation
-                                    .min(body.health.food.food as f32);
+                                self.magic_pay(spell.price());
                                 if let Some(form) = actor.bat.take() {
                                     self.bat_finish(player, form);
                                     started = true;
@@ -363,19 +355,20 @@ impl Game<'_> {
                                     actor.effect_spells.insert(spell.id.clone(), spell.clone());
                                     started = true;
                                 } else {
-                                actor.active = Some(Cast {
-                                    spell,
-                                    age: 0,
-                                    phase: None,
-                                    scale: 1.0,
-                                    grounded: body.ground.on_ground,
-                                    airborne_ticks: 0,
-                                    highest: body.position.y,
-                                    last_impact: 0,
-                                    last_growth_blast: None,
-                                });
-                                self.swing_arm();
-                                started = true;
+                                    let body = self.player.as_ref().unwrap();
+                                    actor.active = Some(Cast {
+                                        spell,
+                                        age: 0,
+                                        phase: None,
+                                        scale: 1.0,
+                                        grounded: body.ground.on_ground,
+                                        airborne_ticks: 0,
+                                        highest: body.position.y,
+                                        last_impact: 0,
+                                        last_growth_blast: None,
+                                    });
+                                    self.swing_arm();
+                                    started = true;
                                 }
                             }
                         }
@@ -391,6 +384,37 @@ impl Game<'_> {
         }
         self.magic.actors.insert(player, actor);
     }
+    fn magic_cost_error(&self, spell: &Spell) -> Option<String> {
+        use horizon_client::lang;
+        let (key, amount) = match spell.price() {
+            Cost::Levels(1) if self.experience.level < 1 => {
+                return Some(lang::get("horizon.magic.requires_one_level"));
+            }
+            Cost::Levels(levels) if self.experience.level < levels => {
+                ("horizon.magic.requires_levels", levels)
+            }
+            Cost::Hunger(points)
+                if spell.kind != Kind::BatCancel
+                    && self.player.as_ref().unwrap().health.food.food < points =>
+            {
+                ("horizon.magic.requires_hunger", points)
+            }
+            _ => return None,
+        };
+        Some(lang::tr(key, &[&amount]))
+    }
+
+    fn magic_pay(&mut self, cost: Cost) {
+        match cost {
+            Cost::Levels(levels) => self.give_levels(-levels),
+            Cost::Hunger(points) => {
+                let food = &mut self.player.as_mut().unwrap().health.food;
+                food.food = food.food.saturating_sub(points).max(0);
+                food.saturation = food.saturation.min(food.food as f32);
+            }
+        }
+    }
+
     pub(super) fn magic_player_post(&mut self) {
         if self.remote.is_some() || self.pack.magic_catalog.page.is_none() {
             return;
@@ -971,38 +995,7 @@ impl Game<'_> {
             .and_then(|slot| self.magic.ui.inventory.ledger.slots[slot].as_ref())
             .and_then(|id| self.pack.magic_catalog.spells.get(id))
         {
-            let atlas = &self.gui.atlas;
-            let cost = format!("Cost: {}", spell.hunger);
-            let cost_width = atlas.font.width(&cost);
-            let mut lines = vec![
-                (
-                    horizon_client::text::Text::literal(&spell.name),
-                    rgb(spell.color),
-                ),
-                (
-                    horizon_client::text::Text::literal(&cost),
-                    rgba(170, 170, 170, 255),
-                ),
-            ];
-            let width = (batch.width - 24.0).min(250.0).max(80.0);
-            for text in atlas.font.split_formatted(
-                &horizon_client::text::Text::literal(&spell.description),
-                width,
-            ) {
-                lines.push((text, rgba(170, 170, 170, 255)));
-            }
-            let (tx, ty, tw, th) = Self::tooltip_geometry(
-                atlas,
-                &lines,
-                self.cursor,
-                (batch.width, batch.height),
-                [cost_width + 12.0, 0.0],
-            );
-            self.tooltip_box(batch, None, tx, ty, tw, th);
-            Self::tooltip_text(batch, atlas, &lines, tx, ty);
-            if let Some(icon) = atlas.sprites.get("gui/sprites/hud/food_full").copied() {
-                batch.rect_uv(tx + cost_width + 3.0, ty + 11.0, 9.0, 9.0, icon, u32::MAX);
-            }
+            self.draw_spell_tooltip(batch, spell);
         }
         if let Some(error) = &self.magic.ui.error {
             self.draw_tooltip_lines(
@@ -1012,6 +1005,53 @@ impl Game<'_> {
                 oy + 166.,
             );
         }
+    }
+
+    fn draw_spell_tooltip(&self, batch: &mut HudBatch, spell: &Spell) {
+        use horizon_client::text::{InlineObject, Style, Text};
+
+        let atlas = &self.gui.atlas;
+        let gray = rgba(170, 170, 170, 255);
+        let cost = match spell.price() {
+            Cost::Levels(levels) => self.xp_cost_tooltip(levels),
+            Cost::Hunger(points) => Text::tr("horizon.magic.cost", &[])
+                .append(Text::literal(format!("{points} ")))
+                .append(Text::styled(
+                    "\u{fffc}",
+                    Style {
+                        inline_object: Some(InlineObject::Atlas {
+                            atlas: "minecraft:gui".into(),
+                            sprite: "minecraft:hud/food_full".into(),
+                            fallback: "hunger".into(),
+                        }),
+                        ..Style::default()
+                    },
+                )),
+        };
+        let mut lines = vec![(Text::literal(&spell.name), rgb(spell.color)), (cost, gray)];
+        let width = (batch.width - 24.0).min(250.0).max(80.0);
+        for text in atlas
+            .font
+            .split_formatted(&Text::literal(&spell.description), width)
+        {
+            lines.push((text, gray));
+        }
+        let (tx, ty, tw, th) = Self::tooltip_geometry(
+            atlas,
+            &lines,
+            self.cursor,
+            (batch.width, batch.height),
+            [0.0, 0.0],
+        );
+        self.tooltip_box(batch, None, tx, ty, tw, th);
+        Self::tooltip_text(batch, atlas, &lines, tx, ty);
+    }
+
+    pub(super) fn xp_cost_tooltip(&self, levels: i32) -> horizon_client::text::Text {
+        use horizon_client::text::Text;
+
+        let style = horizon_client::hud_layout::xp_level_style(self.pack.polytone_colors.xp_bar);
+        Text::tr("horizon.magic.cost", &[]).append(Text::styled(levels.to_string(), style))
     }
 }
 fn visual_slot(index: usize) -> usize {

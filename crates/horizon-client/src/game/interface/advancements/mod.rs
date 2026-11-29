@@ -1225,7 +1225,7 @@ impl Game<'_> {
     /// announcement. Returns those recipes.
     fn grant_rewards(&mut self, a: &adv::Advancement) -> Vec<String> {
         // AdvancementRewards.grant: giveExperiencePoints runs even for 0.
-        self.give_experience_points(a.rewards.experience);
+        self.award_experience_points(a.rewards.experience);
         // ServerPlayer.awardRecipesByKey: the rewards that name a recipe.
         let rewards: Vec<String> = a
             .rewards

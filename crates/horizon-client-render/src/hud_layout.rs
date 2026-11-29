@@ -419,10 +419,31 @@ pub fn experience(
 ) -> Vec<GuiDraw> {
     experience_colored([None; 2], w, h, progress, level, bar, width)
 }
+fn xp_level_colors([number, outline]: [Option<u32>; 2]) -> [u32; 2] {
+    [
+        number.map_or(0xFF80_FF20, opaque),
+        outline.map_or(0xFF00_0000, opaque),
+    ]
+}
+
+/// Style an integer with the hotbar's experience level colors and outline.
+pub fn xp_level_style(colors: [Option<u32>; 2]) -> crate::text::Style {
+    let [number, outline] = xp_level_colors(colors);
+    crate::text::Style {
+        color: Some(number),
+        outline_color: Some(outline),
+        shadow_color: Some(0),
+        ..Default::default()
+    }
+}
+
+/// A one-pixel outline for text drawn in a GUI.
+pub(crate) const TEXT_OUTLINE_OFFSETS: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
 /// [`experience`] with a resource pack's level number colours (Polytone `text.xpbar`: the
 /// number's, then its outline's; `None` keeps vanilla's).
 pub fn experience_colored(
-    [number, outline]: [Option<u32>; 2],
+    colors: [Option<u32>; 2],
     w: i32,
     h: i32,
     progress: f32,
@@ -450,18 +471,18 @@ pub fn experience_colored(
         let text = level.to_string();
         let x = (w - width(&text)) / 2;
         let y = h - 24 - 9 - 2;
-        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+        let [number, outline] = xp_level_colors(colors);
+        for (dx, dy) in TEXT_OUTLINE_OFFSETS {
             self::text(
                 &mut out,
                 Text::literal(&text),
                 x + dx,
                 y + dy,
-                outline.map_or(0xFF00_0000, opaque),
+                outline,
                 false,
             );
         }
-        let color = number.map_or(0xFF80_FF20, opaque);
-        self::text(&mut out, Text::literal(text), x, y, color, false);
+        self::text(&mut out, Text::literal(text), x, y, number, false);
     }
     out
 }

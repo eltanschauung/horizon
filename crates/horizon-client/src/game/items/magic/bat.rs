@@ -108,12 +108,12 @@ impl Game<'_> {
                 .random
                 .next_int_bound((spell.duration_ticks - min + 1) as i32)
                 .unwrap_or(0);
-        let body = self.player.as_mut()?;
-        // Hunger is charged before saving excess above the temporary cap.
+        self.player.as_ref()?;
+        // Take payment before saving any food above the temporary cap.
+        self.magic_pay(spell.price());
+        let body = self.player.as_ref()?;
         let withheld_health = (body.health.health() - CAPACITY as f32).max(0.0);
-        body.health.food.food -= spell.hunger;
-        let food = &mut body.health.food;
-        food.saturation = food.saturation.min(food.food as f32);
+        let food = &body.health.food;
         let form = BatForm {
             character,
             tint,

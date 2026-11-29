@@ -37,7 +37,13 @@ pub struct Spell {
     pub icon: String,
     pub color: u32,
     pub kind: Kind,
-    pub hunger: i32,
+    #[serde(default)]
+    pub cost: Option<i32>,
+    #[serde(default)]
+    pub costs_hunger: bool,
+    // Old catalogs used a dedicated hunger field.
+    #[serde(default)]
+    pub hunger: Option<i32>,
     pub scale: f64,
     pub transition_ticks: u32,
     pub duration_ticks: u32,
@@ -55,7 +61,21 @@ pub struct Spell {
     #[serde(default)]
     pub particle_color: Option<[f32; 3]>,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cost {
+    Levels(i32),
+    Hunger(i32),
+}
+
 impl Spell {
+    pub fn price(&self) -> Cost {
+        match self.cost {
+            Some(cost) if self.costs_hunger => Cost::Hunger(cost),
+            Some(cost) => Cost::Levels(cost),
+            None => self.hunger.map_or(Cost::Levels(0), Cost::Hunger),
+        }
+    }
+
     pub fn total_ticks(&self) -> u32 {
         self.transition_ticks + self.duration_ticks + self.ending_ticks
     }
@@ -98,7 +118,11 @@ impl Spell {
             && self.name.len() <= 80
             && !self.name.is_empty()
             && self.description.len() <= 2048
-            && (0..=20).contains(&self.hunger)
+            && !(self.cost.is_some() && self.hunger.is_some())
+            && match self.price() {
+                Cost::Levels(levels) => levels >= 0,
+                Cost::Hunger(points) => (0..=20).contains(&points),
+            }
             && self.scale.is_finite()
             && (0.125..=8.0).contains(&self.scale)
             && (1..=200).contains(&self.transition_ticks)
@@ -385,6 +409,25 @@ mod tests {
     fn spell() -> Spell {
         serde_json::from_value(serde_json::json!({"id":"test:giant","name":"Giant","icon":"test:gui/giant","color":0,"kind":"giant","hunger":6,"scale":8.,"transition_ticks":80,"duration_ticks":400,"ending_ticks":80,"effects":["test:growing","test:giant","test:shrinking"]})).unwrap()
     }
+    #[test]
+    fn spell_costs_default_to_levels_and_allow_hunger() {
+        let mut spell = spell();
+        assert_eq!(spell.price(), Cost::Hunger(6));
+        assert!(spell.valid("test"));
+
+        spell.hunger = None;
+        spell.cost = Some(3);
+        assert_eq!(spell.price(), Cost::Levels(3));
+        assert!(spell.valid("test"));
+
+        spell.costs_hunger = true;
+        assert_eq!(spell.price(), Cost::Hunger(3));
+        assert!(spell.valid("test"));
+
+        spell.cost = Some(21);
+        assert!(!spell.valid("test"));
+    }
+
     #[test]
     fn prediction_keeps_chained_moves_visible_until_acknowledged() {
         let mut p = Prediction::default();

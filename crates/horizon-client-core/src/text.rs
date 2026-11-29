@@ -94,6 +94,8 @@ pub struct Style {
     pub color: Option<u32>,
     /// Text component `shadow_color` as packed ARGB. Zero suppresses shadows.
     pub shadow_color: Option<u32>,
+    /// Local GUI text outline, as packed ARGB.
+    pub outline_color: Option<u32>,
     pub bold: Option<bool>,
     pub italic: Option<bool>,
     pub underlined: Option<bool>,
@@ -129,6 +131,7 @@ impl Style {
     pub fn inherit(&mut self, base: &Style) {
         self.color = self.color.or(base.color);
         self.shadow_color = self.shadow_color.or(base.shadow_color);
+        self.outline_color = self.outline_color.or(base.outline_color);
         self.bold = self.bold.or(base.bold);
         self.italic = self.italic.or(base.italic);
         self.underlined = self.underlined.or(base.underlined);

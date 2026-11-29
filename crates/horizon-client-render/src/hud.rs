@@ -2404,6 +2404,7 @@ impl HudBatch {
                 first,
                 advance,
                 object.cloned(),
+                style.outline_color,
             ));
             cursor += advance;
         }
@@ -2414,7 +2415,14 @@ impl HudBatch {
                 || glyphs
                     .iter()
                     .any(|glyph| glyph.3.is_some_and(|color| color != 0)));
-        let passes: &[bool] = if has_shadow { &[true, false] } else { &[false] };
+        let gui_outline = !world
+            && text.spans.iter().any(|span| span.style.outline_color.is_some());
+        let passes = crate::hud_layout::TEXT_OUTLINE_OFFSETS
+            .into_iter()
+            .filter(|_| gui_outline)
+            .map(|offset| (false, Some(offset)))
+            .chain(has_shadow.then_some((true, None)))
+            .chain(std::iter::once((false, None)));
         // ARGB.scaleRGB(color, 0.25): the default shadow colour.
         let shade = |c: u32| {
             let b = c.to_le_bytes();
@@ -2425,7 +2433,7 @@ impl HudBatch {
                 b[3],
             )
         };
-        for &is_shadow in passes {
+        for (is_shadow, gui_offset) in passes {
             for (
                 gx,
                 g,
@@ -2438,6 +2446,7 @@ impl HudBatch {
                 first,
                 advance,
                 object,
+                gui_outline_color,
             ) in &glyphs
             {
                 let shadow_color = if let Some(argb) = custom_shadow {
@@ -2460,7 +2469,17 @@ impl HudBatch {
                 } else {
                     (0.0, *c)
                 };
-                let (px, py, col) = if let Some((color, [dx, dy])) = outline {
+                let (px, py, col) = if let Some((dx, dy)) = gui_offset {
+                    let Some(argb) = gui_outline_color else {
+                        continue;
+                    };
+                    let alpha = ((argb >> 24) * (c >> 24) / 255) as u8;
+                    (
+                        *gx + dx as f32,
+                        y + dy as f32,
+                        rgba((argb >> 16) as u8, (argb >> 8) as u8, *argb as u8, alpha),
+                    )
+                } else if let Some((color, [dx, dy])) = outline {
                     (*gx + dx * g.offset, y + dy * g.offset, color)
                 } else {
                     (*gx + dx, y + dx, col)
@@ -5221,6 +5240,38 @@ texture=wide",
             assert_eq!(batch.vertices[i * 12 + 6].pos[0] - at[0], 4.0);
         }
     }
+    #[test]
+    fn xp_cost_glyphs_use_the_hotbar_outline() {
+        let root = two_glyph_font("xp-cost-outline");
+        let atlas = HudAtlas::fonts(&ResourceSource::directory(root.clone())).unwrap();
+        fs::remove_dir_all(root).unwrap();
+
+        let colors = [Some(0x0012_3456), Some(0x0065_4321)];
+        let style = crate::hud_layout::xp_level_style(colors);
+        let text = crate::text::Text::styled("ab", style);
+        let mut batch = HudBatch::scratch([320, 240]);
+        batch.text_styled(&atlas, &text, 10.0, 20.0, u32::MAX, true);
+
+        // Each pass draws both glyphs before drawing the front.
+        let front = 4 * 12;
+        assert_eq!(batch.vertices.len(), front + 12);
+        assert!(
+            batch.vertices[front..]
+                .iter()
+                .all(|v| v.color == rgba(0x12, 0x34, 0x56, 255))
+        );
+        for (pass, (dx, dy)) in crate::hud_layout::TEXT_OUTLINE_OFFSETS.into_iter().enumerate() {
+            let vertices = &batch.vertices[pass * 12..(pass + 1) * 12];
+            for (outline, glyph) in vertices.iter().zip(&batch.vertices[front..]) {
+                assert_eq!(
+                    outline.pos,
+                    [glyph.pos[0] + dx as f32, glyph.pos[1] + dy as f32]
+                );
+                assert_eq!(outline.color, rgba(0x65, 0x43, 0x21, 255));
+            }
+        }
+    }
+
     #[test]
     fn obfuscated_glyphs_keep_the_width() {
         let root = two_glyph_font("obfuscated");

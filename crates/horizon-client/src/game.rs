@@ -7199,12 +7199,66 @@ impl Game<'_> {
         }
         self.tracked_special_box(id as i32)
     }
-    /// `Player.giveExperiencePoints`: `add_experience_levels` runs once for each
-    /// level gained or lost, and the mods hear of the level change once.
-    pub(super) fn give_experience_points(&mut self, points: i32) {
-        let Some(points) = self.xp_change(points) else {
+    /// Award gameplay XP using the active Lunatic character's multiplier.
+    /// Carry fractional points between rewards and across saves, per player.
+    pub(super) fn award_experience_points(&mut self, points: i32) {
+        use horizon_core::nbt::{JavaString, Tag};
+
+        let character = match self.lan_acting_uuid {
+            Some(uuid) => self.character_for(uuid),
+            None => self.character.as_ref(),
+        };
+        let Some(character) = character.filter(|character| {
+            points > 0
+                && self.remote.is_none()
+                && self.on("lunatic")
+                && character.id.starts_with("lunatic:")
+        }) else {
+            self.give_experience_points(points);
             return;
         };
+        let key = JavaString::from("lunatic:xp_remainder");
+        let remainder = match &self.level.player_extra {
+            Some(Tag::Compound(map)) => match map.get(&key) {
+                Some(Tag::Double(bits)) => {
+                    let value = f64::from_bits(*bits);
+                    if (0.0..1.0).contains(&value) {
+                        value
+                    } else {
+                        0.0
+                    }
+                }
+                _ => 0.0,
+            },
+            _ => 0.0,
+        };
+        let total = f64::from(points) * character.xp_mult + remainder;
+        let Some(points) = self.xp_change(total as i32) else {
+            return;
+        };
+        let remainder = total.fract();
+        if remainder > 0.0 {
+            let extra = self
+                .level
+                .player_extra
+                .get_or_insert_with(|| Tag::Compound(Default::default()));
+            if let Tag::Compound(map) = extra {
+                map.insert(key, Tag::Double(remainder.to_bits()));
+            }
+        } else if let Some(Tag::Compound(map)) = &mut self.level.player_extra {
+            map.remove(&key);
+        }
+        self.apply_experience_points(points);
+    }
+
+    /// `Player.giveExperiencePoints`: add an exact amount, for example from a command.
+    pub(super) fn give_experience_points(&mut self, points: i32) {
+        if let Some(points) = self.xp_change(points) {
+            self.apply_experience_points(points);
+        }
+    }
+
+    fn apply_experience_points(&mut self, points: i32) {
         let old_level = self.experience.level;
         self.experience.add_points(points);
         while self.experience.progress < 0.0 {
