@@ -2332,11 +2332,13 @@ const TAG_BUNDLES: [&str; 2] = ["block-tags.json", "worldgen/block_tags.json"];
 const BIOME_TAGS: &str = "worldgen/biome_tags.json";
 /// Worldgen registries a content mod may add to, and the bundle the
 /// worldgen loader reads each from (id → the file's text): what structure
-/// mods hold, and a mod's own biomes, carvers and additive fork terrain definitions. Noise and density functions change the terrain and
+/// mods hold, and a mod's own biomes, carvers, surface noise parameters and
+/// additive fork terrain definitions. Noise settings and density functions
 /// are not read from mods.
-const WORLDGEN_BUNDLES: [(&str, &str); 11] = [
+const WORLDGEN_BUNDLES: [(&str, &str); 12] = [
     ("biome", BIOMES),
     ("material_rule", "worldgen/rules.json"),
+    ("noise", "worldgen/noises.json"),
     ("generation_extension", "worldgen/generation_extensions.json"),
     ("biome_placement", "worldgen/biome_placements.json"),
     ("carver", CARVERS),
@@ -2379,7 +2381,7 @@ fn worldgen_entry(file: &str) -> Option<(&'static str, String)> {
     let (ns, rest) = file.strip_prefix("data/")?.split_once('/')?;
     let rest = rest.strip_prefix("worldgen/")?;
     let (kind, path) = rest.split_once('/')?;
-    if kind == "biome" && ns == "minecraft" {
+    if matches!(kind, "biome" | "noise") && ns == "minecraft" {
         return None;
     }
     let (_, bundle) = WORLDGEN_BUNDLES.iter().find(|(k, _)| *k == kind)?;

@@ -6062,6 +6062,9 @@ fn biome_modifiers_take_one_biome_or_a_list() {
 #[test]
 fn content_biomes_join_bundles_tags_and_modifiers_without_replacing_terrain() {
     let base = biome_base("content-biomes");
+    assert!(!base.join("worldgen/biome_placements.json").exists());
+    assert!(!base.join("worldgen/generation_extensions.json").exists());
+    fs::write(base.join("worldgen/noises.json"), "{}").unwrap();
     let scratch = base.parent().unwrap().to_owned();
     let dir = scratch.join("climatepack");
     let files = [
@@ -6084,6 +6087,18 @@ fn content_biomes_join_bundles_tags_and_modifiers_without_replacing_terrain() {
         (
             "data/climatepack/worldgen/biome_placement/woodland.json",
             r##"{"preset":"minecraft:overworld","biomes":[]}"##,
+        ),
+        (
+            "data/climatepack/worldgen/generation_extension/woodland.json",
+            r##"{"dimension":"minecraft:overworld","biomes":["climatepack:woodland"]}"##,
+        ),
+        (
+            "data/climatepack/worldgen/noise/woodland.json",
+            r##"{"firstOctave":-7,"amplitudes":[1.0]}"##,
+        ),
+        (
+            "data/minecraft/worldgen/noise/surface.json",
+            r##"{"firstOctave":-7,"amplitudes":[1.0]}"##,
         ),
         (
             "data/climatepack/tags/worldgen/biome/forests.json",
@@ -6117,6 +6132,9 @@ fn content_biomes_join_bundles_tags_and_modifiers_without_replacing_terrain() {
     assert_eq!(custom["temperature"], 0.5);
     assert!(bundle("features").contains_key("climatepack:ore"));
     assert!(bundle("biome_placements").contains_key("climatepack:woodland"));
+    assert!(bundle("generation_extensions").contains_key("climatepack:woodland"));
+    assert!(bundle("noises").contains_key("climatepack:woodland"));
+    assert!(!bundle("noises").contains_key("minecraft:surface"));
     assert!(bundle("biome_tags")["climatepack:forests"].contains("climatepack:woodland"));
     assert!(!out.join("worldgen/densities.json").exists());
     fs::remove_dir_all(scratch).unwrap();
