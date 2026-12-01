@@ -167,12 +167,8 @@ jobs:
       fail-fast: false
       matrix:
         component: ${{ fromJSON(inputs.launcher_only && '["launcher"]' || '["game","launcher"]') }}
-        platform: [linux, windows]
+        platform: [windows]
         include:
-          - platform: linux
-            os: ubuntu-22.04
-            suffix: ''
-            flags: ''
           - platform: windows
             os: windows-latest
             suffix: .exe
@@ -182,8 +178,8 @@ jobs:
     env:
       SOURCE_REVISION: ${{ inputs.bootstrap_commit }}
       HORIZON_VERSION: 0.3.7
-      HORIZON_LAUNCHER_VERSION: 0.3.15
-      HORIZON_LAUNCHER_TAG: launcher@0.3.15
+      HORIZON_LAUNCHER_VERSION: 0.3.21
+      HORIZON_LAUNCHER_TAG: launcher@0.3.21
       HORIZON_MSA_CLIENT_ID: 331e08f8-172d-43b9-835a-3108c2fcdbf3
       HORIZON_TELEMETRY_URL: off
       RUSTFLAGS: ${{ matrix.flags }}
