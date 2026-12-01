@@ -14,9 +14,12 @@ pub(super) fn local(directory: &Dir) -> Result<(), Error> {
         // SAFETY: a successful fstatfs initialized the result.
         let status = unsafe { status.assume_init() };
         #[cfg(target_os = "linux")]
-        // ext*, tmpfs, overlayfs, XFS, Btrfs, ZFS, ramfs, F2FS, FAT and exFAT. Unknown
-        // implementations (including NFS, SMB and FUSE) must not silently inherit trust.
-        let supported = supported_linux(status.f_type as u64);
+        let supported = match status.f_type as u64 {
+            // FUSE shares a magic number across local disks and network remotes.
+            // Inspect the mount attached to this open descriptor, never its path.
+            0x65735546 => linux_local_fuse(directory.as_raw_fd()),
+            kind => supported_linux(kind),
+        };
         #[cfg(target_os = "macos")]
         let supported = status.f_flags & libc::MNT_LOCAL as u32 != 0 && {
             // SAFETY: the kernel's fixed f_fstypename is NUL-terminated.
@@ -94,18 +97,73 @@ fn supported_linux(kind: u64) -> bool {
             | 0xf2f52010
             | 0x4d44
             | 0x2011bab0
+            | 0x7366746e // in-kernel NTFS / NTFS3
     )
+}
+
+#[cfg(target_os = "linux")]
+fn linux_local_fuse(fd: std::os::fd::RawFd) -> bool {
+    use std::os::unix::fs::FileTypeExt;
+    let Ok(info) = std::fs::read_to_string(format!("/proc/self/fdinfo/{fd}")) else {
+        return false;
+    };
+    let Some(id) = info.lines().find_map(|line| line.strip_prefix("mnt_id:")) else {
+        return false;
+    };
+    let Ok(mounts) = std::fs::read_to_string("/proc/self/mountinfo") else {
+        return false;
+    };
+    fuse_block_source(&mounts, id.trim()).is_some_and(|device| {
+        std::fs::metadata(device).is_ok_and(|meta| meta.file_type().is_block_device())
+    })
+}
+
+#[cfg(target_os = "linux")]
+fn fuse_block_source<'a>(mounts: &'a str, id: &str) -> Option<&'a str> {
+    let entry = mounts
+        .lines()
+        .find(|line| line.split_whitespace().next() == Some(id))?;
+    let (_, filesystem) = entry.split_once(" - ")?;
+    let mut fields = filesystem.split_whitespace();
+    if fields.next()? != "fuseblk" {
+        return None;
+    }
+    let source = fields.next()?;
+    // Local NTFS-3G/exFAT mounts use a device node. Do not infer locality from
+    // a mountpoint name, a FUSE subtype display name or an arbitrary image path.
+    if !source.starts_with("/dev/") || source.contains('\\') {
+        return None;
+    }
+    Some(source)
 }
 
 #[cfg(all(test, target_os = "linux"))]
 #[test]
 fn local_filesystem_contract() {
-    for kind in [0xef53, 0x01021994, 0x794c7630, 0x58465342, 0x9123683e] {
+    for kind in [
+        0xef53, 0x01021994, 0x794c7630, 0x58465342, 0x9123683e, 0x7366746e,
+    ] {
         assert!(supported_linux(kind));
     }
     for kind in [
         0x6969, 0xff534d42, 0x517b, 0x65735546, 0x01021997, 0x9fa0, 0,
     ] {
         assert!(!supported_linux(kind), "unsafe filesystem {kind:x}");
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn only_the_open_block_fuse_mount_supplies_a_device() {
+    let mounts = concat!(
+        "7 1 8:1 / /media/disk rw - fuseblk /dev/sdb1 rw\n",
+        "8 7 0:42 / /media/disk/remote rw - fuse.sshfs host:/dev/sdb1 rw\n",
+        "9 1 0:43 / /image rw - fuseblk /some/image rw\n",
+        "10 1 0:44 / /alias rw - fuse.rclone /dev/sdb1 rw\n",
+        "11 1 0:45 / /another rw - fuseblk /dev/disk\\040name rw\n",
+    );
+    assert_eq!(fuse_block_source(mounts, "7"), Some("/dev/sdb1"));
+    for id in ["8", "9", "10", "11", "12"] {
+        assert_eq!(fuse_block_source(mounts, id), None);
     }
 }
