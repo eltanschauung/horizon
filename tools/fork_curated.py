@@ -38,6 +38,13 @@ def content_with_companion(root, package):
         raise ValueError(f"Companion manifest does not match the pinned {mod_id} package")
     files = package_files(package)
     files["horizon-mod.toml"] = override.read_bytes()
+    replacements = patch / "overrides"
+    for path in sorted(replacements.rglob("*")):
+        if path.is_file():
+            name = path.relative_to(replacements).as_posix()
+            if not name.startswith(("data/", "assets/")) or name not in files:
+                raise ValueError(f"Override does not match an existing {mod_id} asset: {name}")
+            files[name] = path.read_bytes()
     destination = root / ".local" / "distribution-packages" / "companions" / (mod_id + ".hmod")
     return write_package(destination, files)
 
