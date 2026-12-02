@@ -378,6 +378,8 @@ pub struct Guest {
     pub carried_hit: Option<std::sync::Arc<crate::health::AcceptedHit>>,
     /// `Entity.tickCount` across a trip to another level (`ServerPlayer.teleport` keeps the object).
     pub carried_ticks: Option<i32>,
+    /// The food state travels with a living player when its motion body is replaced.
+    pub carried_food: Option<horizon_world::food::FoodData>,
     /// The vehicle the player's file names (`saveParentVehicle`'s "RootVehicle"), for the next login.
     pub saved_vehicle: Option<[i32; 4]>,
     /// The hurt and attack logs of the body it had before it respawned,
@@ -807,6 +809,7 @@ impl Guest {
             carried_attributes: None,
             carried_hit: None,
             carried_ticks: None,
+            carried_food: None,
             saved_vehicle: None,
             logs_kept: None,
             inventory: vec![None; 36],
@@ -1128,6 +1131,7 @@ impl Guest {
         if !restore_all {
             self.carried_hit = None;
             self.carried_ticks = None;
+            self.carried_food = None;
             self.death_canceled = false;
             self.death_time = 0;
         }
@@ -1136,6 +1140,7 @@ impl Guest {
         if restore_all {
             self.carried_hit = m.health.accepted_hit.take();
             self.carried_ticks = Some(m.health.tick_count);
+            self.carried_food = Some(m.health.food);
         }
         Some(m)
     }

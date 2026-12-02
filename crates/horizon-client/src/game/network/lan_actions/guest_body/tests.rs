@@ -140,3 +140,44 @@ fn accepted_hit_moves_through_teleport_restore_but_not_respawn() {
         }
     }
 }
+
+#[test]
+#[ignore = "daily"]
+fn extended_hunger_survives_dimension_travel_but_not_death() {
+    let root = std::path::PathBuf::from(std::env::var_os("HORIZON_TEST_RESOURCES").unwrap());
+    let assets = Assets::load(&root).unwrap();
+    let resources = MotionResources::load(&root, &assets).unwrap();
+    for amount in [0, 10, 20, 25] {
+        let mut player = guest(2);
+        assert!(initialize(&resources, &mut player));
+        let food = &mut player.motion.as_mut().unwrap().health.food;
+        food.max_food = 30;
+        food.food = amount;
+        food.saturation = amount.min(3) as f32;
+        food.exhaustion = 2.0;
+        food.timer = 13;
+
+        assert!(player.new_body(true).is_some());
+        assert!(player.new_body(true).is_none());
+        assert!(initialize(&resources, &mut player));
+        let food = &mut player.motion.as_mut().unwrap().health.food;
+        // Lunatic re-applies the character capacity once the body is active.
+        food.set_capacity(30);
+        assert_eq!((food.food, food.max_food), (amount, 30));
+        assert_eq!(
+            (food.saturation, food.exhaustion, food.timer),
+            (amount.min(3) as f32, 2.0, 13)
+        );
+
+        assert!(player.new_body(true).is_some());
+        assert!(player.new_body(false).is_none());
+        assert!(initialize(&resources, &mut player));
+        let food = &mut player.motion.as_mut().unwrap().health.food;
+        food.set_capacity(30);
+        assert_eq!((food.food, food.max_food), (30, 30));
+        assert_eq!(
+            (food.saturation, food.exhaustion, food.timer),
+            (5.0, 0.0, 0)
+        );
+    }
+}

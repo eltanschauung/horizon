@@ -3463,7 +3463,11 @@ impl Game<'_> {
                 self.set_screen(Screen::Playing);
                 if let Some(r) = self.remote.as_mut() {
                     r.death_message = None;
-                    r.health = (20.0, 20, 5.0);
+                    r.health.0 = 20.0;
+                    // Keep the last food and saturation until SetHealth during live travel.
+                    if died || !dimension_changed || p.keep != 3 {
+                        (r.health.1, r.health.2) = (20, 5.0);
+                    }
                     // handleRespawn: the new LocalPlayer is the camera.
                     r.camera = None;
                 }

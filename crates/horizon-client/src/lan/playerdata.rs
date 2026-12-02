@@ -597,20 +597,32 @@ pub fn store(guest: &Guest, level: &mut Level, vehicle: Option<Tag>) {
         .as_deref()
         .map(SavedBody::of)
         .or(guest.loaded_body);
+    // A guest may be saved before the next body has been created.
+    let food = body
+        .map(|body| (body.food_capacity, body.food_exhaustion, body.food_tick_timer))
+        .or_else(|| guest.carried_food.map(|food| (food.max_food, food.exhaustion, food.timer)));
+    if let Some((capacity, exhaustion, timer)) = food {
+        level.food_exhaustion = exhaustion;
+        level.food_tick_timer = timer;
+        let extra = level
+            .player_extra
+            .get_or_insert_with(|| Tag::Compound(Default::default()));
+        if let Tag::Compound(map) = extra {
+            if capacity == 20 {
+                map.remove(&horizon_core::nbt::JavaString::from("horizon:foodCapacity"));
+            } else {
+                map.insert("horizon:foodCapacity".into(), Tag::Int(capacity));
+            }
+        }
+    }
     if let Some(body) = body {
         level.fall_distance = body.fall_distance;
         level.motion = body.velocity;
-        // FoodData.addAdditionalSaveData: the exhaustion and the timer that
-        // regenerates or starves the player go with the food level.
-        level.food_exhaustion = body.food_exhaustion;
-        level.food_tick_timer = body.food_tick_timer;
         let extra = level
             .player_extra
             .get_or_insert_with(|| horizon_core::nbt::Tag::Compound(Default::default()));
         if let horizon_core::nbt::Tag::Compound(map) = extra {
             let short = |v: i32| horizon_core::nbt::Tag::Short(v.clamp(-32768, 32767) as i16);
-            if body.food_capacity != 20 { map.insert("horizon:foodCapacity".into(), horizon_core::nbt::Tag::Int(body.food_capacity)); }
-            else { map.remove(&horizon_core::nbt::JavaString::from("horizon:foodCapacity")); }
             map.insert("Fire".into(), short(body.fire_ticks));
             map.insert("Air".into(), short(body.air));
             // Entity.saveWithoutId writes TicksFrozen only above 0, so a

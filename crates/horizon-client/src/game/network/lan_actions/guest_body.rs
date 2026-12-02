@@ -40,6 +40,9 @@ pub(super) fn initialize(resources: &MotionResources, guest: &mut Guest) -> bool
     if let (Some(m), Some(ticks)) = (guest.motion.as_mut(), guest.carried_ticks.take()) {
         m.health.tick_count = ticks;
     }
+    if let (Some(m), Some(food)) = (guest.motion.as_mut(), guest.carried_food.take()) {
+        m.health.food = food;
+    }
     // The saved golden hearts go on the first body of a player who
     // has been here before.
     let saved = guest.saved_absorption.take();
