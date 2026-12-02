@@ -78,19 +78,33 @@ def install_mod_settings(path, contents):
             temp.unlink(missing_ok=True)
 
 
-def missing_worldgen_bundles(root, engine_revision):
-    """Seed optional registries for the signed base that only merges existing bundles."""
+def pinned_worldgen_inputs(root, engine_revision, packages):
+    """Backfill the worldgen inputs dropped by the pinned content loader."""
     if engine_revision != '1db5e591ac6d5dad91bd32cc7050ce58fddbaa31':
-        return []
+        return {}
     config = root / 'server.toml'
     server = tomllib.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
-    configured = server.get('engine', {}).get('resources')
-    resources = root / (configured or 'resources')
+    resources = root / (server.get('engine', {}).get('resources') or 'resources')
     worldgen = resources / 'worldgen'
     if not (worldgen / 'biomes.json').is_file():
         raise ValueError(f'Cannot find the prepared worldgen resources at {worldgen}')
     optional = ('biome_placements.json', 'generation_extensions.json')
-    return [worldgen / name for name in optional if not (worldgen / name).exists()]
+    updates = {worldgen / name: b'{}\n' for name in optional if not (worldgen / name).exists()}
+
+    noise_path = worldgen / 'noises.json'
+    noises = json.loads(noise_path.read_bytes())
+    added = {}
+    for package in packages:
+        if not package.is_file():
+            continue
+        with zipfile.ZipFile(package) as archive:
+            for name in archive.namelist():
+                match = re.fullmatch(r'data/([a-z0-9_.-]+)/worldgen/noise/(.+)\.json', name)
+                if match and match[1] != 'minecraft':
+                    added[f'{match[1]}:{match[2]}'] = archive.read(name).decode('utf-8')
+    if any(noises.get(key) != value for key, value in added.items()):
+        updates[noise_path] = (json.dumps(noises | added, sort_keys=True) + '\n').encode()
+    return updates
 
 
 def execute(payload):
@@ -103,13 +117,17 @@ def execute(payload):
     before=status();online=players(before)
     matches={n:(root/n).is_file()and sha(root/n)==value for n,value in payload['files'].items()}
     report={'apply':payload['apply'],'players':len(online),'artifacts_match':all(matches.values()),'packages_match':all(v for n,v in matches.items()if n.startswith(('horizon-mods/','horizon-native-mods/'))),'changed':[n for n,same in matches.items()if not same],'phase':before['phase']}
-    bundles = missing_worldgen_bundles(root, payload.get('revision'))
-    report['worldgen_bundles'] = [str(path) for path in bundles]
-    if not payload['apply']:return report
+    packages = [n for n in payload['files'] if n.startswith(('horizon-mods/', 'horizon-native-mods/'))]
+    if not payload['apply']:
+        report['worldgen_bundles'] = [str(path) for path in
+            pinned_worldgen_inputs(root, payload.get('revision'), (root / n for n in packages))]
+        return report
     if online and not restart_occupied:return dict(report,skipped='players_online')
     for name,value in payload['files'].items():
         if (stage/name).is_symlink()or sha(stage/name)!=value:raise ValueError('Uploaded artifact mismatch: '+name)
         if (root/name).is_symlink():raise ValueError('Refusing symlink destination: '+name)
+    bundles = pinned_worldgen_inputs(root, payload.get('revision'), (stage / n for n in packages))
+    report['worldgen_bundles'] = [str(path) for path in bundles]
     # Check loader/library compatibility before stopping the working service.
     env=dict(os.environ,HORIZON_HOME=str(stage/'probe'),HORIZON_NO_AUDIO='1')
     for name,flag in [('engine','--help'),('server','--version')]:
@@ -132,14 +150,19 @@ def execute(payload):
     if players(status()) and not restart_occupied:return dict(report,skipped='players_online')
     def control(verb):subprocess.run(['sudo','-n','systemctl',verb,service],check=True,stdout=subprocess.DEVNULL)
     control('stop')
-    created_bundles = []
+    written_bundles = {}
     cache = root / '.horizon-cache' / 'mod-content'
     saved_cache = backup / 'mod-content'
     try:
-        for path in bundles:
-            with path.open('xb') as stream:
-                created_bundles.append(path)
-                stream.write(b'{}\n')
+        for path, contents in bundles.items():
+            saved = backup / 'worldgen' / path.name
+            if path.exists():
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, saved)
+                written_bundles[path] = saved
+            else:
+                written_bundles[path] = None
+            install_mod_settings(path, contents)
         if bundles and cache.exists():
             backup.mkdir(parents=True, exist_ok=True)
             # The pinned loader does not include these inputs in its cache key.
@@ -161,9 +184,12 @@ def execute(payload):
         raise RuntimeError('Updated server did not become healthy within 120 seconds')
     except Exception as error:
         control('stop')
-        for path in created_bundles:
-            path.unlink(missing_ok=True)
-        if cache.exists() and (saved_cache.exists() or created_bundles):
+        for path, previous in written_bundles.items():
+            if previous is None:
+                path.unlink(missing_ok=True)
+            else:
+                install_mod_settings(path, previous.read_bytes())
+        if cache.exists() and (saved_cache.exists() or written_bundles):
             backup.mkdir(parents=True, exist_ok=True)
             cache.rename(backup / 'failed-mod-content')
         if saved_cache.exists():
