@@ -78,6 +78,21 @@ def install_mod_settings(path, contents):
             temp.unlink(missing_ok=True)
 
 
+def missing_worldgen_bundles(root, engine_revision):
+    """Seed optional registries for the signed base that only merges existing bundles."""
+    if engine_revision != '1db5e591ac6d5dad91bd32cc7050ce58fddbaa31':
+        return []
+    config = root / 'server.toml'
+    server = tomllib.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
+    configured = server.get('engine', {}).get('resources')
+    resources = root / (configured or 'resources')
+    worldgen = resources / 'worldgen'
+    if not (worldgen / 'biomes.json').is_file():
+        raise ValueError(f'Cannot find the prepared worldgen resources at {worldgen}')
+    optional = ('biome_placements.json', 'generation_extensions.json')
+    return [worldgen / name for name in optional if not (worldgen / name).exists()]
+
+
 def execute(payload):
     root=Path(payload['root']);stage=Path(payload['stage']);service=payload['service']
     if not root.is_absolute()or not stage.is_relative_to(root/'.workflow-stage')or not re.fullmatch(r'[a-zA-Z0-9_.@-]+\.service',service):raise ValueError('Invalid deployment destination')
@@ -88,6 +103,8 @@ def execute(payload):
     before=status();online=players(before)
     matches={n:(root/n).is_file()and sha(root/n)==value for n,value in payload['files'].items()}
     report={'apply':payload['apply'],'players':len(online),'artifacts_match':all(matches.values()),'packages_match':all(v for n,v in matches.items()if n.startswith(('horizon-mods/','horizon-native-mods/'))),'changed':[n for n,same in matches.items()if not same],'phase':before['phase']}
+    bundles = missing_worldgen_bundles(root, payload.get('revision'))
+    report['worldgen_bundles'] = [str(path) for path in bundles]
     if not payload['apply']:return report
     if online and not restart_occupied:return dict(report,skipped='players_online')
     for name,value in payload['files'].items():
@@ -115,7 +132,18 @@ def execute(payload):
     if players(status()) and not restart_occupied:return dict(report,skipped='players_online')
     def control(verb):subprocess.run(['sudo','-n','systemctl',verb,service],check=True,stdout=subprocess.DEVNULL)
     control('stop')
+    created_bundles = []
+    cache = root / '.horizon-cache' / 'mod-content'
+    saved_cache = backup / 'mod-content'
     try:
+        for path in bundles:
+            with path.open('xb') as stream:
+                created_bundles.append(path)
+                stream.write(b'{}\n')
+        if bundles and cache.exists():
+            backup.mkdir(parents=True, exist_ok=True)
+            # The pinned loader does not include these inputs in its cache key.
+            cache.rename(saved_cache)
         for name in payload['files']:
             dest=root/name;dest.parent.mkdir(parents=True,exist_ok=True);os.replace(stage/name,dest)
         for name in extras:(root/name).unlink()
@@ -133,6 +161,13 @@ def execute(payload):
         raise RuntimeError('Updated server did not become healthy within 120 seconds')
     except Exception as error:
         control('stop')
+        for path in created_bundles:
+            path.unlink(missing_ok=True)
+        if cache.exists() and (saved_cache.exists() or created_bundles):
+            backup.mkdir(parents=True, exist_ok=True)
+            cache.rename(backup / 'failed-mod-content')
+        if saved_cache.exists():
+            saved_cache.rename(cache)
         for name in names:
             if existed[name]:shutil.copy2(backup/name,root/name)
             else:(root/name).unlink(missing_ok=True)

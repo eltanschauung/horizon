@@ -357,7 +357,7 @@ def deploy(args):
     if 'server'in targets:
         if 'server'not in a:raise ValueError('Build server artifacts first')
         if not re.fullmatch(r'[A-Za-z0-9_.@-]+',args.host)or args.host.startswith('-'):raise ValueError('Invalid SSH host')
-        payload={'schema':SCHEMA,'root':args.server_dir,'service':args.service,'apply':args.apply,
+        payload={'schema':SCHEMA,'revision':m['game_revision'],'root':args.server_dir,'service':args.service,'apply':args.apply,
                  'restart_occupied':args.restart_occupied,'files':{}}
         with tempfile.TemporaryDirectory(prefix='upload-', dir=p.parent) as temporary:
             staging = Path(temporary)
