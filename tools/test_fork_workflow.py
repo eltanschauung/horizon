@@ -33,11 +33,13 @@ class WorkflowTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaises(ValueError):w.verify_about(m,dict(about,**{key:value}))
 
     def test_distribution_requires_every_frozen_default(self):
-        with self.assertRaisesRegex(ValueError, 'Missing native SDK packages:.*lunatic'):
-            w.collect_sdk_packages(self.root, 'a'*40)
         distribution = w.read(w.ROOT/'tools/fork-distribution.json')
-        self.assertEqual(len(distribution['native']), 32)
-        self.assertEqual(len(distribution['content']), 19)
+        with self.assertRaises(ValueError) as failure:
+            w.collect_sdk_packages(self.root, 'a'*40)
+        self.assertEqual(str(failure.exception),
+                         'Missing native SDK packages: ' + ', '.join(sorted(distribution['native'])))
+        self.assertIn('lunatic', distribution['native'])
+        self.assertIn('biomesoplenty', distribution['content'])
         self.assertIn('emojiful', distribution['native'])
         self.assertNotIn('emojiful_twemoji', distribution['content'])
         self.assertTrue(set(distribution['native']).isdisjoint(distribution['content']))

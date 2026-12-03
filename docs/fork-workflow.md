@@ -28,9 +28,16 @@ and `--packages-root DIRECTORY`. The package root contains `horizon-native-mods`
 and `horizon-mods` directories. Both use SDK `.hmod` archives. Package native code
 and content together when they share an ID. A full freeze checks every ID in
 `tools/fork-distribution.json` and records the signed base plus the hash of each
-native source bundle. Use `--mods id,id` for focused development checks. Deploy from
-a full distribution manifest and refresh it when published Lunatic main advances.
-Keep private snapshots and binaries outside Git.
+native source bundle. Mod source defaults to published `main` in Horizon Mods and
+Lunatic. The freeze checks tracked payload files and content overrides against those
+commits before copying the packages. Archives without tracked inputs are listed
+under `archive_only` and frozen by archive hash.
+
+Use `--mods id,id`, `--mods-ref SHA` or `--lunatic-ref SHA` for focused development
+checks. A server deployment requires the full distribution and verifies the
+frozen source revisions against published heads again. The release report lists
+changed packages against the update channel and local branches with unpublished
+commits. Keep private snapshots and binaries outside Git.
 
 `preflight` stages and checks the actual frozen mod set using the launcher's managed
 compiler, Cargo home, target directory, features and profile. It creates no installed

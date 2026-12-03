@@ -109,6 +109,7 @@ def collect_sdk_packages(game, revision, wanted=None):
 
 def snapshot(args):
     from fork import fork_launcher
+    from fork_sources import audit, missing_branches, published
     h, game = homes()
     revision = git('rev-parse', args.revision or 'HEAD')
     if not re.fullmatch(r'[a-f0-9]{40}', revision):
@@ -131,33 +132,45 @@ def snapshot(args):
     wanted = {safe_id(part) for part in args.mods.split(',')} if args.mods else None
     packages = collect_sdk_packages((args.packages_root or game).resolve(), revision, wanted)
     workspace = workspace_root()
-    lunatic_revision = source_commit(workspace/'Lunatic', args.lunatic_ref)
-    mods_revision = source_commit(workspace/'horizon-mods', args.mods_ref)
+    lunatic_revision = (source_commit(workspace/'Lunatic', args.lunatic_ref)
+                        if args.lunatic_ref else published(workspace/'Lunatic'))
+    mods_revision = (source_commit(workspace/'horizon-mods', args.mods_ref)
+                     if args.mods_ref else published(workspace/'horizon-mods'))
+    horizon_revision = published(ROOT)
     toolchain = git('show', provenance['revision']+':tools/ci/rust-version')
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', toolchain):
         raise ValueError('The launcher revision has no exact Rust compiler version')
-    entries = []
-    for source, entry in packages:
-        dest = out.parent/'inputs'/PACKAGE_DIRS[entry['kind']]/(entry['id']+'.hmod')
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, dest)
-        if digest(dest) != entry['sha256']:
-            raise ValueError(f"Package changed during snapshot: {entry['id']}")
-        entries.append(dict(entry, path=str(dest.relative_to(out.parent))))
-    frozen_launcher = out.parent/'inputs/launcher'
-    shutil.copy2(launcher, frozen_launcher)
-    if digest(frozen_launcher) != launcher_hash:
-        raise ValueError('Launcher changed during snapshot')
+    entries = [
+        dict(entry, path=f"inputs/{PACKAGE_DIRS[entry['kind']]}/{entry['id']}.hmod")
+        for _, entry in packages
+    ]
     manifest = {
         'schema': SCHEMA, 'created_utc': stamp, 'game_revision': revision,
         'launcher_revision': provenance['revision'], 'launcher_tree': provenance['launcher_tree'],
         'launcher_sha256': launcher_hash, 'launcher_version': provenance['version'],
         'mods_revision': mods_revision, 'lunatic_revision': lunatic_revision,
+        'horizon_revision': horizon_revision,
         'toolchain': toolchain, 'profile': 'optimized', 'base': sdk['tag'],
         'instance': args.instance, 'packages': entries,
     }
+    manifest['package_sources'] = audit(
+        out, manifest, workspace, {entry['id']: source for source, entry in packages},
+    )
+    for (source, _), entry in zip(packages, entries, strict=True):
+        dest = out.parent / entry['path']
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, dest)
+        if digest(dest) != entry['sha256']:
+            raise ValueError(f"Package changed during snapshot: {entry['id']}")
+    frozen_launcher = out.parent/'inputs/launcher'
+    shutil.copy2(launcher, frozen_launcher)
+    if digest(frozen_launcher) != launcher_hash:
+        raise ValueError('Launcher changed during snapshot')
     write(out, manifest)
-    return {'manifest':str(out), 'manifest_sha256':digest(out), 'revision':revision,
+    return {'source_verified': sorted(manifest['package_sources']['source_verified']),
+            'archive_only': manifest['package_sources']['archive_only'],
+            'omitted_local_branches': missing_branches(workspace, manifest),
+            'manifest':str(out), 'manifest_sha256':digest(out), 'revision':revision,
             'native_mods':sorted(e['id'] for e in entries if e['kind'] == 'native')}
 
 
@@ -314,15 +327,39 @@ def require_current_lunatic(manifest, checkout):
 
 def deploy(args):
     from fork import atomic_copy
+    from fork_sources import audit, git as source_git, missing_branches, package_delta, published
     p,m,a=artifacts(args.manifest);h,game=homes()
     targets=['local','server']if args.target=='both'else[args.target]
     if 'local' in targets and 'client' not in a:raise ValueError('Build client artifacts first')
+    source_report = {}
     if 'server' in targets:
+        workspace = workspace_root()
         if args.apply:
-            require_current_lunatic(m, workspace_root()/'Lunatic')
+            required = read(ROOT/'tools/fork-distribution.json')
+            installed = {(item['kind'], item['id']) for item in m['packages']}
+            missing = sorted(f'{kind}:{mod}' for kind, mods in required.items() for mod in mods
+                             if (kind, mod) not in installed)
+            if missing:
+                raise ValueError('A server deployment requires the full distribution: ' + ', '.join(missing))
+            require_current_lunatic(m, workspace/'Lunatic')
+            from fork_curated import published_main
+            for repo_name, key in [('horizon-mods', 'mods_revision'), ('horizon', 'horizon_revision')]:
+                head = published_main(workspace/repo_name)
+                if m.get(key) != head:
+                    raise ValueError(f'{repo_name} advanced or has no frozen source revision. Freeze a fresh manifest.')
+        proof = audit(p, m, workspace)
+        if args.apply and proof != m.get('package_sources'):
+            raise ValueError('Frozen package source verification is missing or has changed. Freeze a fresh manifest.')
+        source_report = {'source_verified': sorted(proof['source_verified']),
+                         'archive_only': proof['archive_only']}
+        source_report['omitted_local_branches'] = missing_branches(workspace, m)
+        previous = published(ROOT, 'server-sync')
+        source_report['package_changes'] = package_delta(
+            json.loads(source_git(ROOT, 'show', previous + ':manifest.json')), m)
+        print(json.dumps({'release_sources':source_report}, sort_keys=True), file=sys.stderr, flush=True)
         if 'server' not in a:raise ValueError('Build server artifacts first')
         if not re.fullmatch(r'[A-Za-z0-9_.@-]+',args.host) or args.host.startswith('-'):raise ValueError('Invalid SSH host')
-    result={'apply':args.apply,'revision':m['game_revision'],'native_mods':sorted(e['id']for e in m['packages']if e['kind']=='native')}
+    result={'apply':args.apply,'revision':m['game_revision'],'release_sources':source_report,'native_mods':sorted(e['id']for e in m['packages']if e['kind']=='native')}
     if 'local'in targets:
         if 'client'not in a:raise ValueError('Build client artifacts first')
         if args.apply:
@@ -494,8 +531,8 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     commands=parser.add_subparsers(dest='command',required=True)
     p=commands.add_parser('manifest');p.add_argument('--output',type=Path);p.add_argument('--revision');p.add_argument('--mods');p.add_argument('--base');p.add_argument('--packages-root',type=Path);p.add_argument('--instance',default='horizon')
-    p.add_argument('--lunatic-ref',default='HEAD',help='Lunatic source commit that produced the frozen package')
-    p.add_argument('--mods-ref',default='HEAD',help='Horizon Mods source commit that produced the frozen packages')
+    p.add_argument('--lunatic-ref',help='Lunatic source revision (default: published main)')
+    p.add_argument('--mods-ref',help='Horizon Mods source revision (default: published main)')
     for name in ['build-plan','preflight']:
         p=commands.add_parser(name);p.add_argument('manifest',type=Path);p.add_argument('--target',choices=['client','server','both'],default='both')
     p=commands.add_parser('deploy');p.add_argument('manifest',type=Path);p.add_argument('--target',choices=['local','server','both'],default='local');p.add_argument('--host',default='telemazer@74.91.116.171');p.add_argument('--server-dir',default='/home/telemazer/lunatic-server');p.add_argument('--service',default='lunatic-horizon.service');p.add_argument('--apply',action='store_true');p.add_argument('--restart-occupied',action='store_true',help='Restart the dedicated server even if players are online')
