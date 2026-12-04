@@ -42,7 +42,9 @@ def content_with_companion(root, package):
     for path in sorted(replacements.rglob("*")):
         if path.is_file():
             name = path.relative_to(replacements).as_posix()
-            if not name.startswith(("data/", "assets/")) or name not in files:
+            is_content = name.startswith(("data/", "assets/"))
+            owns_namespace = name.startswith((f"data/{mod_id}/", f"assets/{mod_id}/"))
+            if not is_content or (name not in files and not owns_namespace):
                 raise ValueError(f"Override does not match an existing {mod_id} asset: {name}")
             files[name] = path.read_bytes()
     destination = root / ".local" / "distribution-packages" / "companions" / (mod_id + ".hmod")
