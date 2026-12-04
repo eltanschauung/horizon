@@ -129,6 +129,8 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use theme::Theme;
 
+const FORK_WEBSITE_URL: &str = "https://bantculture.com/bant/res/422632+50.html";
+
 #[derive(Clone, Copy, PartialEq)]
 enum Page {
     Play,
@@ -168,8 +170,7 @@ impl Page {
         )
     }
 
-    /// Every page, with its name and icon: the top bar shows all but Settings, which has its
-    /// own button.
+    /// Every page, with its name and icon.
     const ALL: [(Page, &'static str, &'static str); 7] = [
         (Page::Play, "Home", "home"),
         (Page::Mods, "Mods", "package"),
@@ -180,14 +181,10 @@ impl Page {
         (Page::Settings, "Settings", "sliders"),
     ];
 
-    /// The pages the top bar shows: all but Settings, and the Wardrobe and the Shop only when
-    /// `wardrobe` (`Launcher::wardrobe_shown`).
-    fn in_top_bar(wardrobe: bool) -> impl Iterator<Item = (Page, &'static str, &'static str)> {
-        Self::ALL.into_iter().filter(move |(page, ..)| match page {
-            Page::Settings | Page::Versions => false,
-            Page::Wardrobe | Page::Shop => wardrobe,
-            _ => true,
-        })
+    fn in_top_bar() -> impl Iterator<Item = (Page, &'static str, &'static str)> {
+        Self::ALL
+            .into_iter()
+            .filter(|(page, ..)| matches!(page, Page::Play | Page::Mods | Page::Servers))
     }
 }
 

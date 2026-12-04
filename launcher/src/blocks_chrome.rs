@@ -16,7 +16,7 @@ impl Launcher {
             .flex_wrap()
             .items_center()
             .gap(px(4.));
-        for (page, label, _) in Page::in_top_bar(self.wardrobe_shown()) {
+        for (page, label, _) in Page::in_top_bar() {
             nav = nav.child(
                 shell::tab(format!("nav-{label}"), tr(label), self.page == page, &t).on_click(
                     cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -334,22 +334,6 @@ impl Launcher {
             }
             foot = foot.child(side);
         }
-        if !self.links.sponsor.is_empty() {
-            foot = foot.child(link(
-                "sponsor",
-                tr("Sponsor"),
-                "heart",
-                self.links.sponsor.clone(),
-            ));
-        }
-        if !self.links.discord.is_empty() {
-            foot = foot.child(link(
-                "discord",
-                "Discord",
-                "message",
-                self.links.discord.clone(),
-            ));
-        }
         if !self.links.roadmap.is_empty() {
             foot = foot.child(link(
                 "roadmap",
@@ -358,22 +342,12 @@ impl Launcher {
                 self.links.roadmap.clone(),
             ));
         }
-        if !self.links.docs.is_empty() {
-            foot = foot.child(link(
-                "docs",
-                tr("Documentation"),
-                "book",
-                self.links.docs.clone(),
-            ));
-        }
-        if !self.links.website.is_empty() {
-            foot = foot.child(link(
-                "website",
-                tr("Website"),
-                "globe",
-                self.links.website.clone(),
-            ));
-        }
+        foot = foot.child(link(
+            "website",
+            tr("Website"),
+            "globe",
+            crate::FORK_WEBSITE_URL.to_owned(),
+        ));
         foot = foot.child(
             shell::text(theme::night::CAPTION, shell::c(n.muted))
                 .id("launcher-version")
