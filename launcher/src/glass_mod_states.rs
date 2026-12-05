@@ -68,6 +68,8 @@ fn row(name: &str, kind: ModKind, error: Option<&str>) -> ModRow {
         name: name.into(),
         version: "1.2.0".into(),
         on: true,
+        side: None,
+        required: false,
         entry: None,
         icon: None,
         error: error.map(str::to_owned),

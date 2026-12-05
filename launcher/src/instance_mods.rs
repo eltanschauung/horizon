@@ -14,6 +14,7 @@ use build_mode::ModKind;
 use horizon_launcher::browser::{
     horizon, images, installed, java, modrinth, Kind as PackKind, SourceId,
 };
+use horizon_platform::mod_package::manifest::Side;
 use servers_page::Field;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -31,6 +32,9 @@ pub(super) struct ModRow {
     pub(super) name: String,
     pub(super) version: String,
     pub(super) on: bool,
+    pub(super) side: Option<Side>,
+    /// A missing or unreadable package can still belong to the server's required set.
+    pub(super) required: bool,
     /// What the browser knows of it; None: a file put in by hand.
     pub(super) entry: Option<installed::Entry>,
     /// Its validated package icon or jar icon, kept between draws.
@@ -65,7 +69,11 @@ impl ModRow {
     /// Whether it has an on/off switch: a local file has none when switching it could switch
     /// another mod (`native_status::Installed::switch`).
     pub(super) fn has_switch(&self) -> bool {
-        self.native.as_ref().is_none_or(|n| n.switch)
+        !self.locked() && self.native.as_ref().is_none_or(|n| n.switch)
+    }
+
+    pub(super) fn locked(&self) -> bool {
+        self.required || self.side.is_some_and(|side| side != Side::Client)
     }
 }
 
@@ -161,6 +169,8 @@ fn read(home: &Path, java_instance: bool) -> Vec<ModRow> {
                         name,
                         version,
                         on,
+                        side: None,
+                        required: false,
                         entry,
                         icon,
                         error: None,
@@ -187,11 +197,17 @@ fn read(home: &Path, java_instance: bool) -> Vec<ModRow> {
                         false => error,
                     }
                 });
+                let side = package.as_ref().ok().map(|p| p.manifest.side);
+                let required = side.is_none()
+                    && horizon::mod_id(&e)
+                        .is_some_and(|id| horizon_launcher::server_sync::required(home, id));
                 ModRow {
                     file: e.file.clone(),
                     name: e.title.clone(),
                     version: e.number.clone(),
                     on: horizon::mod_id(&e).is_some_and(|id| java::is_enabled(home, id)),
+                    side,
+                    required,
                     entry: Some(e),
                     icon: icon.image,
                     error: error.filter(|_| !missing),
@@ -225,6 +241,9 @@ fn read(home: &Path, java_instance: bool) -> Vec<ModRow> {
                 name: native.id.clone(),
                 version: native.version.clone(),
                 on: java::is_enabled(home, &native.id),
+                side: native.side,
+                required: native.side.is_none()
+                    && horizon_launcher::server_sync::required(home, &native.id),
                 entry: None,
                 icon: icon.image,
                 error: native.note().map(String::from).or(icon.error),
@@ -235,7 +254,12 @@ fn read(home: &Path, java_instance: bool) -> Vec<ModRow> {
             }
         }));
     }
-    rows.sort_by_key(|r| r.name.to_lowercase());
+    rows.sort_by_cached_key(|r| {
+        (
+            !java_instance && r.side != Some(Side::Client),
+            r.name.to_lowercase(),
+        )
+    });
     rows
 }
 
@@ -254,7 +278,7 @@ fn forget_missing(home: &Path, rows: &[&ModRow]) -> Forgotten {
     let mut done = Forgotten::default();
     for (row, e) in rows
         .iter()
-        .filter(|r| r.missing)
+        .filter(|r| r.missing && !r.locked())
         .filter_map(|r| Some((r, r.entry.as_ref()?)))
     {
         match installed::forget_missing(home, e) {
@@ -424,7 +448,11 @@ impl Launcher {
 
     /// How many of the selected instance's rows have their file missing.
     pub(super) fn missing_mods(&self) -> usize {
-        self.instance_mods.list.iter().filter(|r| r.missing).count()
+        self.instance_mods
+            .list
+            .iter()
+            .filter(|r| r.missing && !r.locked())
+            .count()
     }
 
     /// Remove missing, and a missing row's own Remove: the entries of `rows` (all the missing
@@ -463,12 +491,7 @@ impl Launcher {
     pub(super) fn switch_mod(&mut self, row: &ModRow) {
         let home = self.instance_mods.home.clone().unwrap_or_default();
         let java_instance = self.selected_instance().is_some_and(|i| i.java.is_some());
-        if !java_instance
-            && row
-                .native
-                .as_ref()
-                .is_some_and(|n| horizon_launcher::server_sync::required(&home, &n.id))
-        {
+        if !row.has_switch() {
             return;
         }
         match &row.entry {
@@ -630,6 +653,7 @@ impl Launcher {
     fn mod_row(&mut self, row: ModRow, busy: bool, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let n = t.night;
+        let locked = row.locked();
         let icon = self.mod_icon(row.entry.as_ref(), row.icon.clone(), 40.);
         let chip = row
             .kind
@@ -638,7 +662,9 @@ impl Launcher {
             // Its menu can turn the mod off: not from a row that may not switch that id.
             .filter(|_| row.has_switch())
             .and_then(|(_, id)| self.route_chip(id, cx));
-        let controls = if row.missing {
+        let controls = if row.locked() {
+            div().child(shell::text(night::CAPTION, c(n.muted)).child(tr("Required")))
+        } else if row.missing {
             // A missing file has nothing to switch: its one action is Remove.
             let doomed = row.clone();
             let remove = shell::action(
@@ -760,6 +786,7 @@ impl Launcher {
             .children(self.internals_chip(&row.file, &row.internals))
             .children(update)
             .child(controls)
+            .when(locked, |row| row.opacity(theme::DISABLED))
     }
 }
 
@@ -824,8 +851,9 @@ mod tests {
         ] {
             let folder = if code { native_mods::INSTALLED } else { "mods" };
             let file = format!("{folder}/{id}.hmod");
+            let side = if id == "content" { "both" } else { "client" };
             let mut manifest = format!(
-                "id = '{id}'\nname = '{id}'\nversion = '1'\napi = '0.2'\ncapabilities = ['registries']\n"
+                "id = '{id}'\nname = '{id}'\nversion = '1'\napi = '0.2'\nside = '{side}'\ncapabilities = ['registries']\n"
             );
             if code {
                 manifest +=
@@ -859,6 +887,16 @@ mod tests {
         }
         installed::Installed { entries }.save(home).unwrap();
         let rows = read(home, false);
+        let client = rows
+            .iter()
+            .position(|row| row.name == "local_code")
+            .unwrap();
+        let shared = rows.iter().position(|row| row.name == "content").unwrap();
+        assert!(client < shared);
+        assert!(rows[client].has_switch());
+        assert!(rows[shared].locked());
+        assert!(!rows[shared].has_switch());
+
         assert_eq!(rows.len(), 5, "tracked native rows must not be duplicated");
         for id in ["content", "tracked_code", "local_code"] {
             let row = rows.iter().find(|r| r.name == id).unwrap();

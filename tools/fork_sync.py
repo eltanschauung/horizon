@@ -4,9 +4,6 @@ from pathlib import Path
 import argparse,base64,contextlib,hashlib,json,re,shutil,struct,subprocess,sys,tempfile,tomllib,zipfile
 REPO='eltanschauung/horizon'
 BRANCH='server-sync'
-# Presentation-only mods may be switched off without changing the server's game.
-OPTIONAL={'chatheads','classic_music','eating_drinking_animation','eatinganimation','firstpersonmodel_horizon','invis_armor','jade','justenoughitems','minimap','zoom','voicechat_server','dynamiclights','lambdynamiclights_horizon','lambdynamiclights'}
-
 def sha(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
@@ -111,7 +108,7 @@ def prepare(revision, entries, output, runtime, base):
             raise ValueError(f"Staged update asset changed: {name}")
         assets[name] = dest
         rows.append(dict(id=mod_id, version=entry["version"], kind=kind, sha256=entry["sha256"],
-                         size=file.stat().st_size, required=mod_id not in OPTIONAL, platform=None, asset=name))
+                         size=file.stat().st_size, required=info.get('side', 'client') != 'client', platform=None, asset=name))
     for mod_id,name in [('libopus','libopus-0.dll'),('opus_license','OPUS-LICENSE.txt')]:
         src=runtime/name
         if not src.is_file():raise ValueError('Windows runtime is required: '+name)

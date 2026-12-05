@@ -3,6 +3,7 @@
 //! No moving source branch, account credentials or player data enter the channel.
 use crate::{backend, browser, instances, native_mods};
 use horizon_platform::mod_package::manifest::Package as ModPackage;
+use horizon_platform::mod_package::manifest::Side;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -196,7 +197,16 @@ pub fn required(home: &Path, mod_id: &str) -> bool {
     policy(home).is_some_and(|m| {
         m.packages
             .iter()
-            .any(|p| p.kind != Kind::Runtime && p.id == mod_id && p.required)
+            .find(|p| p.kind != Kind::Runtime && p.id == mod_id)
+            .is_some_and(|p| {
+                // Older signed channel manifests used a list of optional mod IDs.
+                let path = home.join(p.relative());
+                if hash(&path).as_deref() != Ok(p.sha256.as_str()) {
+                    return p.required;
+                }
+                check_package(&path, p, &m.game_revision)
+                    .map_or(p.required, |side| side != Side::Client)
+            })
     })
 }
 pub fn managed(home: &Path, mod_id: &str) -> bool {
@@ -312,7 +322,7 @@ fn atomic_copy(src: &Path, dst: &Path) -> Result<(), String> {
         .map_err(err)?;
     replace(&tmp, dst)
 }
-fn check_package(path: &Path, entry: &Package, revision: &str) -> Result<(), String> {
+fn check_package(path: &Path, entry: &Package, revision: &str) -> Result<Side, String> {
     let package = ModPackage::read(path)?;
     if package.is_native() != (entry.kind == Kind::Native)
         || package.manifest.id != entry.id
@@ -330,7 +340,7 @@ fn check_package(path: &Path, entry: &Package, revision: &str) -> Result<(), Str
             entry.id
         ));
     }
-    Ok(())
+    Ok(package.manifest.side)
 }
 #[derive(Serialize, Deserialize)]
 #[serde(untagged)]
@@ -442,16 +452,19 @@ fn apply(
 ) -> Result<String, String> {
     m.validate()?;
     recover(home, runtime)?;
-    // Verify EVERY download before changing even the first active file.
-    for p in m.packages.iter().filter(|p| p.applies()) {
+    // Verify every download before changing an active file. The verified package
+    // declares its side even if an older channel manifest had the wrong flag.
+    let mut resolved = m.clone();
+    for p in resolved.packages.iter_mut().filter(|p| p.applies()) {
         let file = files.join(&p.sha256);
         if hash(&file)? != p.sha256 || fs::metadata(&file).map_err(err)?.len() != p.size {
             return Err(format!("Update checksum mismatch: {}", p.id));
         }
         if p.kind != Kind::Runtime {
-            check_package(&file, p, &m.game_revision)?;
+            p.required = check_package(&file, p, &m.game_revision)? != Side::Client;
         }
     }
+    let m = &resolved;
     // Compile and verify the candidate while the active packages are still in place.
     let mut settings = horizon_platform::mod_package::selections::load(home);
     for p in m.packages.iter().filter(|p| p.kind != Kind::Runtime) {
@@ -771,7 +784,8 @@ mod tests {
             .unwrap();
         write!(
             zip,
-            "id='test_mod'\nname='Test mod'\nversion='1'\napi='0.2'\ncapabilities=['registries']\n[native]\ngame='26.3'\nhorizon='{}'\nmixins='{}'\n",
+            "id='test_mod'\nname='Test mod'\nversion='1'\napi='0.2'\nside='{}'\ncapabilities=['registries']\n[native]\ngame='26.3'\nhorizon='{}'\nmixins='{}'\n",
+            if required { "both" } else { "client" },
             "b".repeat(40),
             "c".repeat(40),
         ).unwrap();
@@ -882,8 +896,9 @@ mod tests {
         fs::write(&old, b"legacy package").unwrap();
         fs::write(&choices, "mod.custom:false\n").unwrap();
 
-        assert!(apply(&home, &m, &files, &runtime, |_| {
-            assert!(old.exists());
+        assert!(
+            apply(&home, &m, &files, &runtime, |_| {
+                assert!(old.exists());
             Err("Registry dependency compilation was not approved".into())
         })
         .is_err());
@@ -913,7 +928,8 @@ mod tests {
     #[test]
     fn required_mods_are_enabled_and_cannot_be_disabled() {
         let t = Temp::new();
-        let (m, files, home) = fixture(&t.0, true);
+        let (mut m, files, home) = fixture(&t.0, true);
+        m.packages[0].required = false;
         fs::write(
             home.join("horizon-mods.txt"),
             "mod.test_mod:false\nmod.custom:false\n",
@@ -932,17 +948,27 @@ mod tests {
         assert!(!browser::java::is_enabled(&home, "custom"));
     }
     #[test]
-    fn optional_disabled_mod_stays_disabled() {
+    fn client_mods_can_be_switched_off_and_stay_off_with_an_old_channel_flag() {
         let t = Temp::new();
-        let (m, files, home) = fixture(&t.0, false);
-        fs::write(home.join("horizon-mods.txt"), "mod.test_mod:false\n").unwrap();
-        apply(&home, &m, &files, &t.0.join("runtime"), |_| {
+        let (mut m, files, home) = fixture(&t.0, false);
+        m.packages[0].required = true;
+        let runtime = t.0.join("runtime");
+        apply(&home, &m, &files, &runtime, |_| Ok("built".into())).unwrap();
+        assert!(browser::java::is_enabled(&home, "test_mod"));
+
+        // An installation which has not synced since updating its launcher
+        // still has the older channel's required flag in its local record.
+        fs::write(home.join(RECORD), serde_json::to_vec(&m).unwrap()).unwrap();
+        POLICY.get().unwrap().lock().unwrap().remove(&home);
+        assert!(!required(&home, "test_mod"));
+        browser::java::set_enabled(&home, "test_mod", false).unwrap();
+
+        apply(&home, &m, &files, &runtime, |choices| {
+            assert!(choices.lines().any(|line| line == "mod.test_mod:false"));
             Ok("built".into())
         })
         .unwrap();
-        assert!(!required(&home, "test_mod"));
         assert!(!browser::java::is_enabled(&home, "test_mod"));
-        assert!(browser::java::set_enabled(&home, "test_mod", false).is_ok());
     }
     #[test]
     fn later_player_edits_are_backed_up_even_at_the_same_channel_generation() {

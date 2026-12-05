@@ -171,8 +171,10 @@ pub fn set_all_enabled(home: &Path, ids: &[&str], on: bool) -> Result<(), String
         })
         .map(str::to_owned)
         .collect();
-    if on {
-        lines.extend(keys.iter().map(|key| format!("{key}:true")));
+    for (id, key) in ids.iter().zip(keys) {
+        if on || crate::server_sync::managed(home, id) {
+            lines.push(format!("{key}:{on}"));
+        }
     }
     let mut out = lines.join("\n");
     if !out.is_empty() {

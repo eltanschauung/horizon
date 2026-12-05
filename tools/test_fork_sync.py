@@ -5,10 +5,10 @@ import fork_sync as sync
 REVISION = "a" * 40
 BASE = "v26.3"
 
-def write_mod(path, mod_id):
+def write_mod(path, mod_id, side='both'):
     with zipfile.ZipFile(path, "w") as package:
         package.writestr("horizon-mod.toml", f"id='{mod_id}'\nname='{mod_id}'\nversion='1'\napi='0.2'\n"
-                         f"capabilities=['registries']\n[native]\ngame='26.3'\nhorizon='{REVISION}'\n"
+                         f"side='{side}'\ncapabilities=['registries']\n[native]\ngame='26.3'\nhorizon='{REVISION}'\n"
                          f"mixins='{'b' * 40}'\n")
         package.writestr("Cargo.toml", "[package]\nname='fixture'\nversion='1.0.0'\nedition='2024'\n")
         package.writestr("src/lib.rs", "// fixture")
@@ -18,15 +18,15 @@ class ChannelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);runtime=root/'runtime';runtime.mkdir();(runtime/'libopus-0.dll').write_bytes(b'codec');(runtime/'OPUS-LICENSE.txt').write_bytes(b'license')
             rows=[]
-            for mod_id in ['lunatic','minimap']:
+            for mod_id, side in [('new_client_mod', 'client'), ('minimap', 'both')]:
                 file=root/(mod_id+'.hmod')
-                write_mod(file, mod_id)
+                write_mod(file, mod_id, side)
                 rows.append({'id':mod_id,'version':'1','kind':'native','sha256':sync.sha(file),'file':file})
             m,files,tag=sync.prepare(REVISION,rows,root/'out',runtime,BASE)
             self.assertEqual(m['game_revision'],REVISION);self.assertEqual(m['base'],BASE)
             self.assertEqual(m['schema'],2);self.assertEqual(len(files),4)
             self.assertEqual(sum(n.endswith('.hmod') for n in files),2)
-            by={p['id']:p for p in m['packages']};self.assertTrue(by['lunatic']['required']);self.assertFalse(by['minimap']['required'])
+            by={p['id']:p for p in m['packages']};self.assertFalse(by['new_client_mod']['required']);self.assertTrue(by['minimap']['required'])
             self.assertEqual(by['libopus']['platform'],'windows-x86_64')
             self.assertTrue(all('/'+tag+'/' in p['url'] for p in m['packages']))
             again,_,_=sync.prepare(REVISION,list(reversed(rows)),root/'out2',runtime,BASE)

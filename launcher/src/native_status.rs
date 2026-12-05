@@ -237,6 +237,7 @@ pub struct Installed {
     pub version: String,
     pub internals: Vec<String>,
     pub origin: Option<crate::github_mods::Origin>,
+    pub side: Option<horizon_platform::mod_package::manifest::Side>,
     /// The validated package icon, or the package error (the file remains removable).
     pub icon: Result<Option<Arc<horizon_platform::mod_package::icon::Icon>>, String>,
     /// Whether its row may switch `mod.<id>`. Not when the manifest can't be read (the id is
@@ -349,6 +350,7 @@ pub fn untracked(home: &Path) -> Vec<Installed> {
                 version,
                 internals,
                 origin,
+                side: package.as_ref().ok().map(|p| p.manifest.side),
                 // A retired `.hnmod` never switches the live mod, even when the archive reads.
                 switch: hmod && package.is_ok(),
                 legacy: github && package.is_err() && legacy_format(&path),

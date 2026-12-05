@@ -265,7 +265,9 @@ impl Launcher {
         let menu = self.mod_menu(&row, busy, cx);
         let switch_row = row.clone();
         // A missing file has nothing to switch: its one action is Remove.
-        let controls = if row.missing {
+        let controls = if row.locked() {
+            div()
+        } else if row.missing {
             let chip = ui::quiet(
                 SharedString::from(format!("mod-remove-missing-{}", row.file)),
                 tr("Remove"),
@@ -298,8 +300,16 @@ impl Launcher {
             }))
         };
         ui::list_row(key, hovered, hover, &t)
-            .child(icon)
-            .child(ui::list_text(row.name.clone(), note))
+            .child(
+                div()
+                    .flex_none()
+                    .child(icon)
+                    .when(row.locked(), |icon| icon.opacity(theme::DISABLED)),
+            )
+            .child(
+                ui::list_text(row.name.clone(), note)
+                    .when(row.locked(), |text| text.opacity(theme::DISABLED)),
+            )
             .children(row.kind.as_ref().map(|(kind, _)| {
                 self.with_reason(
                     kind_pill(*kind).id(SharedString::from(format!("kind-{}", row.file))),
@@ -351,9 +361,7 @@ impl Launcher {
                 (tr("Building"), ui::color(self.look.accent))
             }
             // Native mods run as real code: nothing builds until the player allows them.
-            Some(_) if !self.settings.native_mods_allowed() => {
-                (tr("Needs permission"), ui::warn())
-            }
+            Some(_) if !self.settings.native_mods_allowed() => (tr("Needs permission"), ui::warn()),
             Some(id)
                 if self.native_routes(cx).mods.iter().any(|(m, route)| {
                     m == id && matches!(route, native_mods::Route::Invalid { .. })
@@ -385,6 +393,9 @@ impl Launcher {
             ),
             None => shown,
         };
+        if row.locked() {
+            return div().child(ui::text(12., FontWeight::MEDIUM, 0.5).child(tr("Required")));
+        }
         // A native mod's word opens what its chip says on the old look: how it reaches the game
         // (fits, exact build only, does not fit, did not build) and what can be done.
         let facts = id
@@ -560,32 +571,34 @@ impl Launcher {
                 },
             )),
         );
-        let label = if confirming {
-            tr("Remove for good")
-        } else {
-            tr("Remove")
-        };
-        let doomed = row.clone();
-        menu = menu.child(
-            item(
-                "remove",
-                label.into(),
-                tr("Takes it out of this instance").to_string(),
-                busy,
-            )
-            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                if confirming && doomed.missing {
-                    this.forget_missing_mods(Some(&doomed.file));
-                    this.mods.route_open = None;
-                } else if confirming {
-                    this.remove_mod_row(&doomed);
-                    this.mods.route_open = None;
-                } else {
-                    this.mods.route_open = Some(again.clone());
-                }
-                cx.notify();
-            })),
-        );
+        if !row.locked() {
+            let label = if confirming {
+                tr("Remove for good")
+            } else {
+                tr("Remove")
+            };
+            let doomed = row.clone();
+            menu = menu.child(
+                item(
+                    "remove",
+                    label.into(),
+                    tr("Takes it out of this instance").to_string(),
+                    busy,
+                )
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    if confirming && doomed.missing {
+                        this.forget_missing_mods(Some(&doomed.file));
+                        this.mods.route_open = None;
+                    } else if confirming {
+                        this.remove_mod_row(&doomed);
+                        this.mods.route_open = None;
+                    } else {
+                        this.mods.route_open = Some(again.clone());
+                    }
+                    cx.notify();
+                })),
+            );
+        }
         wrap = wrap.child(
             gpui::deferred(
                 div()
@@ -601,6 +614,9 @@ impl Launcher {
 
     /// Takes a mod out of the instance, whatever put it there.
     fn remove_mod_row(&mut self, row: &ModRow) {
+        if row.locked() {
+            return;
+        }
         let home = self.mods.home();
         let result = match (&row.native, &row.entry) {
             (Some(n), _) if n.origin.is_some() => {
