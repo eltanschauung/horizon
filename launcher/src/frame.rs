@@ -474,45 +474,6 @@ impl Launcher {
             )
         };
 
-        // Add instance: the accent's outline, not the sun gradient, so Play stays the one bright
-        // button on Home.
-        let add = keyboard(
-            track_hover(
-                div()
-                    .id("add-instance")
-                    .relative()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap(px(12.))
-                    .w_full()
-                    .h(px(42.))
-                    .px(px(17.5))
-                    .rounded(px(radius::ROW))
-                    .bg(ui::color(self.look.accent).opacity(0.08))
-                    .border_1()
-                    .border_color(ui::color(self.look.accent).opacity(0.5))
-                    .hover(|s| {
-                        s.bg(ui::color(self.look.accent).opacity(0.16))
-                            .border_color(ui::color(self.look.accent).opacity(0.8))
-                    })
-                    .cursor_pointer()
-                    .child(ui::icon("plus-sign", 19., ui::color(soft)))
-                    .child(
-                        fade(ui::text(14., FontWeight::SEMIBOLD, ink::FULL))
-                            .whitespace_nowrap()
-                            .child(tr("Add instance")),
-                    )
-                    .when(!open, |d| d.tooltip(ui::tip(tr("Add instance"))))
-                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.open_instance_dialog(None);
-                        cx.notify();
-                    })),
-                "add-instance".into(),
-            ),
-            &t,
-        );
-
         let mut list = div()
             .id("side-list")
             .flex()
@@ -801,7 +762,6 @@ impl Launcher {
                 this.rail.hovered = *hovered;
                 cx.notify();
             }))
-            .child(add)
             .child(list.relative())
             .child(foot.relative())
     }
@@ -914,9 +874,7 @@ impl Launcher {
 
     }
 
-    /// The glass top bar, across the window above the rail and the page: the edition switch over
-    /// the rail, the pages, then search (the palette), the last native build's log and the player.
-    /// Launcher settings live in the rail.
+    /// The glass top bar shows the Horizon mark, page tabs and the player account.
     pub(super) fn glass_topbar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let compact = self.window_width < crate::glass_home::COMPACT;
@@ -929,7 +887,7 @@ impl Launcher {
             .items_center()
             .justify_center()
             .w(px(RAIL))
-            .child(self.edition_switch(cx));
+            .child(self.horizon_mark(26.));
         let mut tabs = div()
             .flex()
             .items_center()
@@ -1050,65 +1008,6 @@ impl Launcher {
                 &t,
             )
         });
-        // Search: the palette (⌘K or Ctrl+K anywhere), as a field-shaped button.
-        let sid = SharedString::from("topbar-search");
-        let key: &str = if cfg!(target_os = "macos") {
-            "⌘K"
-        } else {
-            tr("Ctrl K")
-        };
-        let search = keyboard(
-            track_hover(
-                div()
-                    .id(sid.clone())
-                    .relative()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap(px(10.))
-                    .h(px(38.))
-                    .w(px(if compact { 38. } else { 230. }))
-                    .when(compact, |d| d.justify_center())
-                    .when(!compact, |d| d.px(px(12.)))
-                    .rounded(px(radius::CONTROL))
-                    .bg(white(fill::FIELD))
-                    .border_1()
-                    .border_color(white(ui::edge::REST))
-                    .cursor_pointer()
-                    .child(ui::hover_edge(&sid, radius::CONTROL, fill::HOVER, true))
-                    .child(ui::icon("search-01", 16., white(ink::QUIET)).relative())
-                    .when(!compact, |d| {
-                        d.child(
-                            ui::text(13.5, FontWeight::NORMAL, ink::QUIET)
-                                .relative()
-                                .flex_1()
-                                .min_w_0()
-                                .truncate()
-                                .child(tr("Search…")),
-                        )
-                        .child(
-                            ui::text(11.5, FontWeight::MEDIUM, ink::DIM)
-                                .relative()
-                                .flex()
-                                .flex_none()
-                                .items_center()
-                                .h(px(20.))
-                                .px(px(6.))
-                                .rounded(px(5.))
-                                .border_1()
-                                .border_color(white(ui::edge::REST))
-                                .child(key.to_string()),
-                        )
-                    })
-                    .when(compact, |d| d.tooltip(ui::tip(tr("Search…"))))
-                    .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                        this.palette_toggle(window, cx);
-                        cx.notify();
-                    })),
-                sid,
-            ),
-            &t,
-        );
         // The build log isn't a top-bar button: it pushed the pages off the bar during a build.
         // It opens from the build card and from each mod's menu.
         div()
@@ -1130,7 +1029,6 @@ impl Launcher {
                     .flex_none()
                     .items_center()
                     .gap(px(8.))
-                    .child(search)
                     .child(account)
                     .children(sign_in),
             )

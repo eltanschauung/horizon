@@ -758,15 +758,10 @@ impl Launcher {
         if let Some(developer) = horizon_launcher::developer_install::label(tag) {
             return developer;
         }
-        // A game built with mods reads as what it was built on: "Nov 13 update, with your mods".
         if native_mods::is_native(tag) {
-            return match native_base(tag) {
-                Some(base) => trf(
-                    "{version}, with your mods",
-                    &[("version", &self.version_label(&base))],
-                ),
-                None => tr("A build with your mods").to_string(),
-            };
+            return native_base(tag)
+                .map(|base| self.version_label(&base))
+                .unwrap_or_else(|| tr("Modded build").to_string());
         }
         match horizon_launcher::nightly::date_of(tag) {
             Some(_) => self.version_name(tag),

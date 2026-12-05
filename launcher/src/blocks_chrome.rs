@@ -135,19 +135,13 @@ impl Launcher {
         let n = t.night;
         self.load_packs();
         let heading = |label: String| shell::heading(label, &t);
-        let add = shell::icon_button("add-instance", "plus", 24., false, &t).on_click(cx.listener(
-            |this, _: &ClickEvent, _, cx| {
-                this.open_instance_dialog(None);
-                cx.notify();
-            },
-        ));
         let items = self.instance_items(heading, cx);
         let mut rows = items.len();
         let list = div()
             .flex()
             .flex_col()
             .gap(px(2.))
-            .child(heading(tr("INSTANCES").into()).child(add))
+            .child(heading(tr("INSTANCES").into()))
             .children(items);
         let servers: Vec<_> = self
             .servers
