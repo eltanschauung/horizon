@@ -12,6 +12,13 @@ impl Launcher {
             self.game_packs.stale();
             changed = true;
         }
+        if self.page == Page::Play
+            && self.home_tab == home_tabs::HomeTab::Screenshots
+            && self.screenshots_need_refresh()
+        {
+            self.screenshots.stale();
+            changed = true;
+        }
         self.perf.tick();
         match self.bench.as_mut().map(|b| b.tick(&self.perf)) {
             Some(perf::Step::Go(page)) => {

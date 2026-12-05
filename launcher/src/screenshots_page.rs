@@ -18,6 +18,7 @@ pub(super) struct Screenshots {
     home: Option<PathBuf>,
     pub(super) list: Vec<Shot>,
     fresh: bool,
+    scanned: Option<Instant>,
     pub(super) all: bool,
     /// The picture open in the viewer, by its place in `list`.
     pub(super) viewing: Option<usize>,
@@ -43,14 +44,22 @@ impl Launcher {
         }
         if !self.screenshots.fresh {
             // One directory listing: cheap enough while drawing.
+            let viewed = self.screenshots.viewing.and_then(|i| {
+                self.screenshots.list.get(i).map(|shot| shot.path.clone())
+            });
             self.screenshots.list = screenshots::list(&home);
             self.screenshots.fresh = true;
-            let last = self.screenshots.list.len().checked_sub(1);
-            self.screenshots.viewing = self
-                .screenshots
-                .viewing
-                .and_then(|i| last.map(|l| i.min(l)));
+            self.screenshots.scanned = Some(Instant::now());
+            self.screenshots.viewing = viewed.and_then(|path| {
+                self.screenshots.list.iter().position(|shot| shot.path == path)
+            });
         }
+    }
+
+    /// Refresh the visible gallery while the game can still write screenshots.
+    pub(super) fn screenshots_need_refresh(&self) -> bool {
+        self.client.is_some()
+            && self.screenshots.scanned.is_some_and(|at| at.elapsed() >= Duration::from_secs(1))
     }
 
     /// Escape closes the viewer. Whether it did.
