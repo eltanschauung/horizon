@@ -253,14 +253,21 @@ fn is_zero(n: &u64) -> bool {
 struct Store {
     #[serde(default)]
     instances: BTreeMap<String, Meta>,
+    #[serde(default)]
+    whalecraft_name_applied: bool,
 }
 
 impl Store {
+    fn read(data: &Path) -> std::io::Result<Self> {
+        match fs::read_to_string(data.join(FILE)) {
+            Ok(text) => serde_json::from_str(&text).map_err(std::io::Error::other),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(err) => Err(err),
+        }
+    }
+
     fn load(data: &Path) -> Store {
-        fs::read_to_string(data.join(FILE))
-            .ok()
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_default()
+        Self::read(data).unwrap_or_default()
     }
     fn save(&self, data: &Path) -> Result<(), String> {
         fs::create_dir_all(data).map_err(|e| format!("{}: {e}", data.display()))?;
@@ -346,7 +353,19 @@ pub fn list() -> Vec<Instance> {
 pub const DEFAULT_NAME: &str = "Whalecraft";
 
 fn list_in(game_home: &Path, data: &Path) -> Vec<Instance> {
-    let mut store = Store::load(data);
+    let mut dirty = false;
+    let mut store = Store::read(data)
+        .map(|mut store| {
+            if !store.whalecraft_name_applied {
+                if let Some(meta) = store.instances.get_mut(DEFAULT) {
+                    meta.name = None;
+                }
+                store.whalecraft_name_applied = true;
+                dirty = true;
+            }
+            store
+        })
+        .unwrap_or_default();
     let mut found = vec![(
         DEFAULT.to_string(),
         DEFAULT_NAME.to_string(),
@@ -369,11 +388,10 @@ fn list_in(game_home: &Path, data: &Path) -> Vec<Instance> {
         store
             .instances
             .retain(|id, _| id == DEFAULT || id.contains(':') || own.contains(id));
-        if store.instances.len() != before {
-            if let Err(e) = store.save(data) {
-                eprintln!("Horizon: instances.json is not saved: {e}");
-            }
-        }
+        dirty |= store.instances.len() != before;
+    }
+    if dirty && let Err(e) = store.save(data) {
+        eprintln!("Horizon: instances.json is not saved: {e}");
     }
     for slug in own {
         let dir = game_home.join(OWN).join(&slug);

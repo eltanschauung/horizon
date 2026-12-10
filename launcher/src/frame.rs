@@ -161,10 +161,8 @@ impl Launcher {
                         .into_any_element();
                 }
             }
-            // A Horizon instance with no icon of its own: its initial on a colour of the
-            // picker's, the same each time for the same instance, so several read apart on
-            // the rail. Java and modded ones keep their game's or loader's mark.
-            None if i.java.is_none() && i.kind != InstanceKind::Port => {
+            // Custom Horizon instances use a colored initial by default.
+            None if i.java.is_none() && matches!(i.kind, InstanceKind::Own | InstanceKind::Pack) => {
                 let hash =
                     i.id.bytes()
                         .fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
