@@ -1,6 +1,6 @@
 //! What an instance's icon shows (plan R8): its own picture (one the player chose, or its
 //! modpack's icon) first; else the block or colour chosen in its dialog; else its mark: the loader
-//! it plays with, the grass block for plain Minecraft, Horizon's own for Horizon. The letter tile
+//! it plays with, or the default grass block. The letter tile
 //! is the last resort. Each is decoded once per size and kept in `Instances::icons`.
 use super::*;
 use gpui::RenderImage;
@@ -14,7 +14,7 @@ const FABRIC: &[u8] = include_bytes!("../assets/logos/fabric.png");
 const QUILT: &[u8] = include_bytes!("../assets/logos/quilt.png");
 const NEOFORGE: &[u8] = include_bytes!("../assets/logos/neoforge.png");
 const FORGE: &[u8] = include_bytes!("../assets/logos/forge.png");
-/// Vanilla's mark: an AI-generated recreation of the Minecraft game icon.
+/// The default instance mark: the launcher's original grass-block artwork.
 pub(super) const GRASS: &[u8] = include_bytes!("../assets/logos/grass-block.png");
 /// Horizon's mark, shared with the launcher application icon.
 const MARK: &[u8] = include_bytes!("../../packaging/icons/hicolor/256x256/apps/horizon.png");
@@ -55,10 +55,7 @@ impl Launcher {
         if let Some(loader) = loader.filter(|l| LOADERS.contains(&l.as_str())) {
             return self.loader_logo(&loader, size);
         }
-        if instance.java.is_some() {
-            return self.grass_mark(size);
-        }
-        self.icon_image("mark:horizon".into(), size, false, || Some(MARK.to_vec()))
+        self.grass_mark(size)
     }
 
     /// Vanilla's grass block, `size` points square.

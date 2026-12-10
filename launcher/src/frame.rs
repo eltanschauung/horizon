@@ -141,14 +141,8 @@ fn measure(rows: &Rc<RefCell<HashMap<String, Bounds<Pixels>>>>, id: String) -> i
 }
 
 impl Launcher {
-    /// An instance's icon (`InstanceIcon`), `size` square with no frame: Horizon's mark tile for
-    /// Horizon's own instance; else its picture or the block chosen for it, round at 26 %; else
-    /// its loader's or Minecraft's mark; else its initial on its colour (the accent when none was
-    /// chosen), as `ColorTile` draws it.
+    /// An instance's picture, selected icon, loader mark or default Minecraft mark.
     pub(super) fn glass_instance_icon(&mut self, i: &Instance, size: f32) -> AnyElement {
-        if i.kind == InstanceKind::Default && i.icon.is_none() {
-            return self.horizon_mark(size);
-        }
         if let Some(picture) = self.instance_picture(i, size) {
             return instance_icons::centred(picture, size, self.scale).into_any_element();
         }
@@ -874,20 +868,13 @@ impl Launcher {
 
     }
 
-    /// The glass top bar shows the Horizon mark, page tabs and the player account.
+    /// The glass top bar shows the page tabs and player account.
     pub(super) fn glass_topbar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let compact = self.window_width < crate::glass_home::COMPACT;
         // Near the window's smallest width (960) the page tabs need all the room: the player is
         // only a face and Sign in only its logo, each with a tooltip.
         let tight = self.window_width < 1000.;
-        let mark = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .w(px(RAIL))
-            .child(self.horizon_mark(26.));
         let mut tabs = div()
             .flex()
             .items_center()
@@ -1019,7 +1006,6 @@ impl Launcher {
             .pl(px(MARGIN))
             .pr(px(MARGIN + 8.))
             .pt(px(4.))
-            .child(mark)
             .child(strip)
             .children(self.toast_in_topbar())
             .child(

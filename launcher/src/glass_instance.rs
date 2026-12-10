@@ -351,16 +351,14 @@ impl Launcher {
             .cloned()
     }
 
-    /// The mark an instance shows when nothing is chosen: Horizon's, the grass block, its
-    /// loader's logo.
+    /// The default grass block or the instance loader's logo.
     fn auto_mark(&mut self, kind: NewKind, loader: Loader, size: f32) -> AnyElement {
         let mark = match kind {
-            NewKind::Horizon => return self.horizon_mark(size),
-            NewKind::Vanilla => self.grass_mark(size),
+            NewKind::Horizon | NewKind::Vanilla => self.grass_mark(size),
             NewKind::Modded => self.loader_logo(loader.id(), size),
         };
         match mark {
-            Some(image) if kind == NewKind::Vanilla => {
+            Some(image) if kind != NewKind::Modded => {
                 instance_icons::centred(image, size, self.scale).into_any_element()
             }
             Some(image) => tile_image(image, size),
@@ -1236,7 +1234,7 @@ impl Launcher {
             .map_or_else(|| "Horizon".into(), |i| i.name.clone());
         let icon = match &selected {
             Some(i) => self.glass_instance_icon(i, 36.),
-            None => self.horizon_mark(36.),
+            None => self.auto_mark(NewKind::Horizon, self.draft_loader(), 36.),
         };
         let card = |on: bool, id: &'static str| {
             choice(id, on, &t)
