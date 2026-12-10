@@ -168,6 +168,16 @@ fn icon_files(data: &Path) -> impl Iterator<Item = (PathBuf, Vec<u8>)> + '_ {
         })
 }
 
+/// Make game icons available for shortcuts even when the app-menu entry is disabled.
+pub(crate) fn install_shortcut_icons() -> Result<(), String> {
+    let data = data_home().ok_or("No home folder for shortcut icons.")?;
+    write_files(icon_files(&data).filter(|(path, _)| {
+        path.file_stem().is_some_and(|stem| stem == "horizon-game")
+    }))
+    .map(|_| ())
+    .map_err(|e| format!("{}: {e}", data.display()))
+}
+
 /// Writes whatever is missing or out of date (a moved binary changes the entry). Returns
 /// whether anything was written.
 pub fn install_in(data: &Path, exe: &Path) -> io::Result<bool> {

@@ -7,7 +7,7 @@
 //! - macOS: `<name> (Horizon).app`, a small app whose program is a shell script, with Horizon's
 //!   icon. It has no Dock icon of its own (`LSUIElement`): the game's window is the one to see.
 //! - Windows: `<name> (Horizon).lnk`, a Shell Link as Microsoft's published [MS-SHLLINK] format
-//!   lays it out, to the launcher's `.exe` with Horizon's icon.
+//!   lays it out, to the launcher's `.exe` with the game icon.
 //!
 //! Each shortcut names its instance's id inside it, so removing finds it after a rename.
 //! `HORIZON_LAUNCHER_DESKTOP` points the desktop folder elsewhere, for tests.
@@ -94,7 +94,7 @@ pub fn desktop_entry(exe: &Path, id: &str, name: &str) -> String {
          Comment=Play {name} in Horizon\n\
          Exec={} play --instance {}\n\
          TryExec={}\n\
-         Icon=horizon\n\
+         Icon=horizon-game\n\
          Terminal=false\n\
          Categories=Game;\n\
          StartupWMClass=horizon\n\
@@ -250,13 +250,13 @@ pub fn lnk(exe: &str, args: &str, comment: &str) -> Vec<u8> {
 /// make one. `lnk` above lays the bytes out from the format's specification, which tests can check
 /// anywhere, but it has no target ID list, and the shell reads the target from that list: Explorer
 /// shows an empty target and starts nothing. So on Windows this writes the shortcuts that are used.
-/// The icon is the program's own, which is also how an uninstall finds shortcuts made for it.
 #[cfg(windows)]
 pub fn write_windows_link(
     path: &Path,
     exe: &Path,
     args: &str,
     comment: &str,
+    icon: &Path,
 ) -> Result<(), String> {
     use windows::core::{Interface, HSTRING};
     use windows::Win32::System::Com::{
@@ -279,7 +279,7 @@ pub fn write_windows_link(
             if let Some(dir) = exe.parent() {
                 link.SetWorkingDirectory(&HSTRING::from(dir.as_os_str()))?;
             }
-            link.SetIconLocation(&HSTRING::from(exe.as_os_str()), 0)?;
+            link.SetIconLocation(&HSTRING::from(icon.as_os_str()), 0)?;
             link.SetDescription(&HSTRING::from(comment))?;
             let file: IPersistFile = link.cast()?;
             file.Save(&HSTRING::from(path.as_os_str()), true)
@@ -374,7 +374,14 @@ pub fn make_in(
             // On Windows the shell writes the shortcut (`write_windows_link`); elsewhere, and in
             // tests for the other systems, it is laid out from the format.
             #[cfg(windows)]
-            write_windows_link(&path, exe, &args, &comment)?;
+            {
+                let icon = crate::backend::data_dir().join("play-shortcut.ico");
+                let artwork = include_bytes!("../../packaging/icons/horizon.ico");
+                if fs::read(&icon).ok().as_deref() != Some(artwork.as_slice()) {
+                    write(&icon, artwork, false)?;
+                }
+                write_windows_link(&path, exe, &args, &comment, &icon)?;
+            }
             #[cfg(not(windows))]
             write(&path, &lnk(&exe.to_string_lossy(), &args, &comment), false)?;
         }
@@ -429,6 +436,9 @@ fn desktop_or_err() -> Result<PathBuf, String> {
 /// Makes the shortcut on this computer's desktop that plays `id`, starting `exe`.
 pub fn make(exe: &Path, id: &str, name: &str) -> Result<Vec<PathBuf>, String> {
     let desktop = desktop_or_err()?;
+    if System::here() == System::Linux {
+        desktop::install_shortcut_icons()?;
+    }
     let made = make_in(
         System::here(),
         &desktop,

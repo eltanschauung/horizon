@@ -351,10 +351,11 @@ impl Launcher {
             .cloned()
     }
 
-    /// The default grass block or the instance loader's logo.
+    /// The Horizon, Minecraft or loader mark for an instance.
     fn auto_mark(&mut self, kind: NewKind, loader: Loader, size: f32) -> AnyElement {
         let mark = match kind {
-            NewKind::Horizon | NewKind::Vanilla => self.grass_mark(size),
+            NewKind::Horizon => self.horizon_instance_mark(size),
+            NewKind::Vanilla => self.grass_mark(size),
             NewKind::Modded => self.loader_logo(loader.id(), size),
         };
         match mark {
@@ -1231,7 +1232,7 @@ impl Launcher {
         let selected = self.selected_instance().cloned();
         let from = selected
             .as_ref()
-            .map_or_else(|| "Horizon".into(), |i| i.name.clone());
+            .map_or_else(|| instances::DEFAULT_NAME.into(), |i| i.name.clone());
         let icon = match &selected {
             Some(i) => self.glass_instance_icon(i, 36.),
             None => self.auto_mark(NewKind::Horizon, self.draft_loader(), 36.),

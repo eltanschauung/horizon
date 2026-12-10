@@ -143,6 +143,7 @@ fn the_shell_written_link_keeps_the_instance_it_plays() {
         &exe,
         &windows_args("hardcore"),
         "Play Hardcore in Horizon",
+        &exe,
     )
     .unwrap();
     assert!(plays(&link, "hardcore"));

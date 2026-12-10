@@ -1,6 +1,6 @@
 //! What an instance's icon shows (plan R8): its own picture (one the player chose, or its
 //! modpack's icon) first; else the block or colour chosen in its dialog; else its mark: the loader
-//! it plays with, or the default grass block. The letter tile
+//! it plays with, the Horizon instance mark, or the default grass block. The letter tile
 //! is the last resort. Each is decoded once per size and kept in `Instances::icons`.
 use super::*;
 use gpui::RenderImage;
@@ -14,9 +14,10 @@ const FABRIC: &[u8] = include_bytes!("../assets/logos/fabric.png");
 const QUILT: &[u8] = include_bytes!("../assets/logos/quilt.png");
 const NEOFORGE: &[u8] = include_bytes!("../assets/logos/neoforge.png");
 const FORGE: &[u8] = include_bytes!("../assets/logos/forge.png");
-/// The default instance mark: the launcher's original grass-block artwork.
+/// Vanilla's mark: the launcher's original grass-block artwork.
 pub(super) const GRASS: &[u8] = include_bytes!("../assets/logos/grass-block.png");
 /// Horizon's mark, shared with the launcher application icon.
+const INSTANCE_MARK: &[u8] = include_bytes!("../assets/logos/horizon-instance.png");
 const MARK: &[u8] = include_bytes!("../../packaging/icons/hicolor/256x256/apps/horizon.png");
 /// The loaders a logo is drawn for.
 const LOADERS: [&str; 4] = ["fabric", "quilt", "forge", "neoforge"];
@@ -55,7 +56,15 @@ impl Launcher {
         if let Some(loader) = loader.filter(|l| LOADERS.contains(&l.as_str())) {
             return self.loader_logo(&loader, size);
         }
-        self.grass_mark(size)
+        if instance.java.is_some() {
+            self.grass_mark(size)
+        } else {
+            self.horizon_instance_mark(size)
+        }
+    }
+
+    pub(super) fn horizon_instance_mark(&mut self, size: f32) -> Option<Arc<RenderImage>> {
+        self.icon_image("mark:horizon-instance".into(), size, false, || Some(INSTANCE_MARK.to_vec()))
     }
 
     /// Vanilla's grass block, `size` points square.

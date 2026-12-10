@@ -343,11 +343,13 @@ pub fn list() -> Vec<Instance> {
     list_in(&backend::game_home(), &backend::data_dir())
 }
 
+pub const DEFAULT_NAME: &str = "Whalecraft";
+
 fn list_in(game_home: &Path, data: &Path) -> Vec<Instance> {
     let mut store = Store::load(data);
     let mut found = vec![(
         DEFAULT.to_string(),
-        "Horizon".to_string(),
+        DEFAULT_NAME.to_string(),
         Kind::Default,
         game_home.to_path_buf(),
         game_home.to_path_buf(),
