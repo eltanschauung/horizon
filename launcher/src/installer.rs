@@ -166,7 +166,7 @@ fn desktop_link() -> Option<PathBuf> {
 }
 
 fn write_link(path: &Path, exe: &Path) -> io::Result<()> {
-    shortcut::write_windows_link(path, exe, "", APP_NAME).map_err(io::Error::other)
+    shortcut::write_windows_link(path, exe, "", APP_NAME, exe).map_err(io::Error::other)
 }
 
 /// Whether the shortcut file names `exe` (its path, as the Shell Link keeps it, in UTF-16).

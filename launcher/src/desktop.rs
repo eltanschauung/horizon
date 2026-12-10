@@ -202,9 +202,12 @@ fn write_files(files: impl IntoIterator<Item = (PathBuf, Vec<u8>)>) -> io::Resul
     Ok(wrote)
 }
 
-/// Removes every file `install_in` writes (the folders stay: other apps share them).
+/// Removes the app-menu entries and launcher icons. Play shortcuts share the game icons.
 pub fn remove_in(data: &Path) -> io::Result<()> {
     for (path, _) in files(data, Path::new("")) {
+        if path.file_stem().is_some_and(|stem| stem == "horizon-game") {
+            continue;
+        }
         match fs::remove_file(&path) {
             Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
             _ => {}
