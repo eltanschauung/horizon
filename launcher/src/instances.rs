@@ -390,8 +390,10 @@ fn list_in(game_home: &Path, data: &Path) -> Vec<Instance> {
             .retain(|id, _| id == DEFAULT || id.contains(':') || own.contains(id));
         dirty |= store.instances.len() != before;
     }
-    if dirty && let Err(e) = store.save(data) {
-        eprintln!("Horizon: instances.json is not saved: {e}");
+    if dirty {
+        if let Err(e) = store.save(data) {
+            eprintln!("Horizon: instances.json is not saved: {e}");
+        }
     }
     for slug in own {
         let dir = game_home.join(OWN).join(&slug);
