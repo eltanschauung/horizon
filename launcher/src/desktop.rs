@@ -13,7 +13,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 /// The icon theme sizes, as `packaging/icons/hicolor` holds them (`cargo run -p xtask -- icons`).
-const ICONS: [(&str, &[u8]); 9] = [
+const LAUNCHER_ICONS: [(&str, &[u8]); 9] = [
     (
         "16x16",
         include_bytes!("../../packaging/icons/hicolor/16x16/apps/horizon.png"),
@@ -49,6 +49,45 @@ const ICONS: [(&str, &[u8]); 9] = [
     (
         "scalable",
         include_bytes!("../../packaging/icons/hicolor/scalable/apps/horizon.svg"),
+    ),
+];
+
+const GAME_ICONS: [(&str, &[u8]); 9] = [
+    (
+        "16x16",
+        include_bytes!("../../packaging/icons/hicolor/16x16/apps/horizon-game.png"),
+    ),
+    (
+        "24x24",
+        include_bytes!("../../packaging/icons/hicolor/24x24/apps/horizon-game.png"),
+    ),
+    (
+        "32x32",
+        include_bytes!("../../packaging/icons/hicolor/32x32/apps/horizon-game.png"),
+    ),
+    (
+        "48x48",
+        include_bytes!("../../packaging/icons/hicolor/48x48/apps/horizon-game.png"),
+    ),
+    (
+        "64x64",
+        include_bytes!("../../packaging/icons/hicolor/64x64/apps/horizon-game.png"),
+    ),
+    (
+        "128x128",
+        include_bytes!("../../packaging/icons/hicolor/128x128/apps/horizon-game.png"),
+    ),
+    (
+        "256x256",
+        include_bytes!("../../packaging/icons/hicolor/256x256/apps/horizon-game.png"),
+    ),
+    (
+        "512x512",
+        include_bytes!("../../packaging/icons/hicolor/512x512/apps/horizon-game.png"),
+    ),
+    (
+        "scalable",
+        include_bytes!("../../packaging/icons/hicolor/scalable/apps/horizon-game.svg"),
     ),
 ];
 
@@ -109,28 +148,35 @@ fn files(data: &Path, exe: &Path) -> Vec<(PathBuf, Vec<u8>)> {
             GAME_ENTRY_TEXT.as_bytes().to_vec(),
         ),
     ];
-    for (size, bytes) in ICONS {
-        let name = if size == "scalable" {
-            "horizon.svg"
-        } else {
-            "horizon.png"
-        };
-        out.push((
-            data.join("icons/hicolor")
-                .join(size)
-                .join("apps")
-                .join(name),
-            bytes.to_vec(),
-        ));
-    }
+    out.extend(icon_files(data));
     out
+}
+
+fn icon_files(data: &Path) -> impl Iterator<Item = (PathBuf, Vec<u8>)> + '_ {
+    [("horizon", LAUNCHER_ICONS), ("horizon-game", GAME_ICONS)]
+        .into_iter()
+        .flat_map(move |(name, sizes)| {
+            sizes.into_iter().map(move |(size, bytes)| {
+                let extension = if size == "scalable" { "svg" } else { "png" };
+                let path = data
+                    .join("icons/hicolor")
+                    .join(size)
+                    .join("apps")
+                    .join(format!("{name}.{extension}"));
+                (path, bytes.to_vec())
+            })
+        })
 }
 
 /// Writes whatever is missing or out of date (a moved binary changes the entry). Returns
 /// whether anything was written.
 pub fn install_in(data: &Path, exe: &Path) -> io::Result<bool> {
+    write_files(files(data, exe))
+}
+
+fn write_files(files: impl IntoIterator<Item = (PathBuf, Vec<u8>)>) -> io::Result<bool> {
     let mut wrote = false;
-    for (path, bytes) in files(data, exe) {
+    for (path, bytes) in files {
         if fs::read(&path).ok().as_deref() == Some(&bytes[..]) {
             continue;
         }
@@ -237,10 +283,15 @@ pub fn install(exe: &Path) -> Result<bool, String> {
 /// wrote anything.
 pub fn repair(exe: &Path) -> Result<bool, String> {
     let data = data_home().ok_or("No home folder to put the menu entry in.")?;
-    if !needs_repair_in(&data, std::env::var_os("PATH").as_deref()) {
-        return Ok(false);
-    }
-    install_in(&data, &target(exe)).map_err(|e| format!("{}: {e}", data.display()))
+    let result = if needs_repair_in(&data, std::env::var_os("PATH").as_deref()) {
+        install_in(&data, &target(exe))
+    } else {
+        write_files(icon_files(&data).chain([(
+            data.join("applications").join(GAME_ENTRY),
+            GAME_ENTRY_TEXT.as_bytes().to_vec(),
+        )]))
+    };
+    result.map_err(|e| format!("{}: {e}", data.display()))
 }
 
 pub fn remove() -> Result<(), String> {
@@ -273,9 +324,10 @@ mod tests {
         assert!(!install_in(&data, Path::new("/opt/a/horizon-launcher")).unwrap());
         let png = data.join("icons/hicolor/48x48/apps/horizon.png");
         assert!(fs::read(&png).unwrap().starts_with(b"\x89PNG"));
-        assert!(data
-            .join("icons/hicolor/scalable/apps/horizon.svg")
-            .exists());
+        assert!(
+            data.join("icons/hicolor/scalable/apps/horizon.svg")
+                .exists()
+        );
         assert!(install_in(&data, Path::new("/opt/b/horizon-launcher")).unwrap());
         let entry = fs::read_to_string(data.join("applications").join(LAUNCHER_ENTRY)).unwrap();
         assert!(entry.contains("Exec=\"/opt/b/horizon-launcher\""));
@@ -350,7 +402,9 @@ mod tests {
         assert_eq!(target_from(exe, Some(appimage)), appimage);
         assert_eq!(target_from(exe, None), exe);
         // Quoted, so the space in the player's folder survives.
-        assert!(launcher_entry(&target_from(exe, Some(appimage)))
-            .contains("Exec=\"/home/a b/Horizon.AppImage\"\n"));
+        assert!(
+            launcher_entry(&target_from(exe, Some(appimage)))
+                .contains("Exec=\"/home/a b/Horizon.AppImage\"\n")
+        );
     }
 }
