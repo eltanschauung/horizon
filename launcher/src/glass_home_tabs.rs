@@ -85,7 +85,8 @@ impl Launcher {
         let body: Option<AnyElement> = match open {
             // The glass look has no Overview: its pieces live in their own tabs, Versions has the
             // patch notes, and what Play needs sits above the tabs.
-            HomeTab::Changelog | HomeTab::Overview => None,
+            HomeTab::Overview => None,
+            HomeTab::Changelog => Some(home_tabs::changelog()),
             HomeTab::Mods => Some(self.glass_instance_mods(cx).into_any_element()),
             HomeTab::Worlds => self.glass_worlds(cx).map(IntoElement::into_any_element),
             HomeTab::Multiplayer => self

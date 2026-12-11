@@ -110,7 +110,7 @@ impl Launcher {
             }));
         // The open tab's own buttons sit at the strip's end, as a list's header would.
         let (actions, body) = match open {
-            HomeTab::Changelog => (None, None),
+            HomeTab::Changelog => (None, Some(changelog())),
             HomeTab::Overview => (None, Some(overview.into_any_element())),
             HomeTab::Mods => {
                 let (actions, body) = split(self.instance_mods_tab(cx));
@@ -145,4 +145,39 @@ impl Launcher {
 /// A tab's buttons and content, as the strip and the page take them.
 fn split(tab: (Div, impl IntoElement)) -> (Option<Div>, AnyElement) {
     (Some(tab.0), tab.1.into_any_element())
+}
+
+pub(super) fn changelog() -> AnyElement {
+    let changes = [
+        "Reworked launcher appearance to match Minecraft's old launcher",
+        "Removed unused launcher functions and menus for streamlining",
+    ];
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .px(px(8.))
+        .text_size(px(15.))
+        .child(
+            div()
+                .text_size(px(26.))
+                .font_weight(FontWeight::BOLD)
+                .mb(px(8.))
+                .child("Whalecraft News"),
+        )
+        .child(
+            div()
+                .text_size(px(18.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child("11/12/2026"),
+        )
+        .children(changes.into_iter().map(|change| {
+            div()
+                .flex()
+                .gap(px(8.))
+                .pl(px(8.))
+                .child("•")
+                .child(div().flex_1().min_w_0().child(change))
+        }))
+        .into_any_element()
 }
