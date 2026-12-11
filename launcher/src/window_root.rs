@@ -1,5 +1,5 @@
 //! The static dirt backdrop shared by the launcher and the Windows installer.
-use crate::{art, glass, theme::Theme, Launcher};
+use crate::{art, classic, glass, theme::Theme, Launcher};
 use gpui::{
     canvas, div, fill, linear_color_stop, linear_gradient, point, prelude::*, px, size, Bounds,
     Context, Corners, Entity, IntoElement, Render, RenderImage, Window,
@@ -111,7 +111,10 @@ impl DirtFrost {
     pub fn apply(&mut self, theme: Theme, performance: bool, window: &mut Window) {
         glass::set_look(theme.look);
         glass::set_light(!theme.dark);
-        glass::set_plain(performance || (theme.dark && !theme.scene), theme.edge);
+        glass::set_plain(
+            performance || (theme.dark && !theme.scene),
+            theme.edge.or_else(|| theme.dark.then_some(classic::PANEL_EDGE)),
+        );
         if !theme.glass || (!theme.look.own_sky && (!theme.dark || !theme.scene || performance)) {
             return;
         }

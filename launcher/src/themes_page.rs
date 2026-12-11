@@ -1,6 +1,6 @@
 //! Settings' accent colour and Home background rows (`horizon_launcher::themes`).
 use super::*;
-use crate::glass_ui as ui;
+use crate::{classic, glass_ui as ui};
 use crate::servers_page::Field;
 use crate::theme::Night;
 use gpui::{
@@ -104,23 +104,27 @@ impl Launcher {
     pub(super) fn launcher_theme_row(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let current = themes::theme(self.settings.theme.as_deref()).map(|th| th.id);
+        let default = theme::Theme::for_appearance(
+            backend::Appearance::Dark,
+            Accent::STEEL,
+            gpui::WindowAppearance::Dark,
+        ).night;
         let mut options: Vec<(Option<&'static str>, &'static str, &'static str, Night)> = vec![(
             None,
-            "Horizon",
-            themes::HORIZON_DESCRIPTION,
-            theme::night::NIGHT,
+            themes::DEFAULT_NAME,
+            themes::DEFAULT_DESCRIPTION,
+            default,
         )];
         options.extend(themes::THEMES.iter().map(|th| {
             let night = th.palette.copied().unwrap_or(Night {
                 sky: th.sky,
-                ..theme::night::NIGHT
+                ..default
             });
             (Some(th.id), th.name, th.description, night)
         }));
         let mut cards = div().flex().flex_wrap().gap(px(10.));
         for (id, name, about, p) in options {
             let accent = themes::starting_accent(id, &self.settings.theme_accents).rgb();
-            let label = horizon_theme::glass::Glass::new(accent, 0., 0.).on_accent;
             let chosen = current == id;
             let preview = div()
                 .flex()
@@ -128,7 +132,6 @@ impl Launcher {
                 .gap(px(8.))
                 .p(px(10.))
                 .h(px(92.))
-                .rounded(px(10.))
                 .bg(gpui::rgb(p.page))
                 .border_1()
                 .border_color(gpui::rgb(theme::night::over(p.stroke, 0.3, p.page)))
@@ -142,10 +145,9 @@ impl Launcher {
                     div()
                         .h(px(14.))
                         .w_full()
-                        .rounded(px(4.))
                         .bg(gpui::rgb(theme::night::over(p.card, p.card_alpha, p.page)))
                         .border_1()
-                        .border_color(gpui::rgb(theme::night::over(p.stroke, 0.4, p.page))),
+                        .border_color(gpui::rgb(accent)),
                 )
                 .child(
                     div()
@@ -154,10 +156,11 @@ impl Launcher {
                         .justify_center()
                         .h(px(22.))
                         .w(px(64.))
-                        .rounded(px(6.))
-                        .bg(gpui::rgb(accent))
+                        .bg(gpui::rgb(classic::BUTTON))
+                        .border_1()
+                        .border_color(gpui::rgb(classic::BUTTON_EDGE))
                         .text_size(px(12.))
-                        .text_color(gpui::rgb(label))
+                        .text_color(gpui::rgb(classic::BUTTON_INK))
                         .child(tr("Play")),
                 );
             cards = cards.child(
@@ -173,7 +176,6 @@ impl Launcher {
                 .gap(px(6.))
                 .w(px(136.))
                 .p(px(4.))
-                .rounded(px(14.))
                 .cursor_pointer()
                 .border_2()
                 .border_color(if chosen {
@@ -328,7 +330,7 @@ impl Launcher {
             Some(
                 div()
                     .child(tr(
-                        "Horizon's violet by default. Every colour keeps text as easy to read.",
+                        "The default accent is steel blue.",
                     ))
                     .into_any_element(),
             ),
@@ -363,14 +365,13 @@ impl Launcher {
                     .items_center()
                     .justify_center()
                     .size(px(36.))
-                    .rounded(px(10.))
                     .cursor_pointer()
                     .when(on, |d| d.bg(ui::white(0.18)))
                     .when(!on, |d| d.hover(|s| s.bg(ui::white(0.08)))),
                 &t,
             )
         };
-        let chip = |rgb: u32| div().size(px(24.)).rounded(px(7.)).bg(gpui::rgb(rgb));
+        let chip = |rgb: u32| div().size(px(24.)).bg(gpui::rgb(rgb));
         let mut row = div().flex().flex_wrap().items_center().gap(px(4.));
         for (accent, rgb) in Accent::ALL.into_iter().zip(themes::SWATCHES) {
             row = row.child(
@@ -400,7 +401,7 @@ impl Launcher {
                         cx.notify();
                     })),
             )
-            .child(self.field(Field::AccentHex, "#6b4bff", 96., cx).ml(px(4.)));
+            .child(self.field(Field::AccentHex, "#597490", 96., cx).ml(px(4.)));
         let wide = self.window_width >= crate::glass_home::WIDE;
         let control = div()
             .flex()
@@ -923,7 +924,7 @@ impl Launcher {
 /// The fields Reset the launcher's look puts back: the look only.
 fn reset_look(s: &mut Settings) {
     s.appearance = Default::default();
-    s.accent = Accent::VIOLET;
+    s.accent = Accent::STEEL;
     s.theme = None;
     s.glass = None;
     s.blur = None;
@@ -999,7 +1000,7 @@ mod tests {
             ..Default::default()
         };
         reset_look(&mut s);
-        assert_eq!(s.accent, Accent::VIOLET);
+        assert_eq!(s.accent, Accent::STEEL);
         assert!(s.theme_accents.is_empty());
         assert_eq!(
             (s.theme, s.glass, s.blur, s.background),

@@ -11,7 +11,8 @@ use super::*;
 use crate::glass_ui::{self as ui, white, Tone};
 use crate::servers_page::Field;
 use account::Player;
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::{fill, ink};
 
 impl Launcher {
     pub(super) fn glass_account(&mut self, cx: &mut Context<Self>) -> Div {
@@ -75,7 +76,7 @@ impl Launcher {
         let head = div()
             .flex_none()
             .size(px(80.))
-            .rounded(px(20.))
+            .rounded(px(radius::CONTROL))
             .overflow_hidden()
             .child(
                 self.profile_heads
@@ -89,7 +90,7 @@ impl Launcher {
                 .gap(px(10.))
                 .child(
                     div()
-                        .font_family(horizon_theme::glass::DISPLAY_FONT)
+                        .font_family(crate::classic::FONT)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_size(px(32.))
                         .line_height(px(32.))
@@ -239,7 +240,7 @@ impl Launcher {
                 div()
                     .flex_none()
                     .size(px(30.))
-                    .rounded(px(8.))
+                    .rounded(px(radius::CONTROL))
                     .overflow_hidden()
                     .child(self.profile_heads.draw(None, 30., self.scale, &t)),
             )
@@ -264,7 +265,7 @@ impl Launcher {
                 .items_center()
                 .justify_center()
                 .size(px(28.))
-                .rounded(px(8.))
+                .rounded(px(radius::CONTROL))
                 .cursor_pointer()
                 .hover(|s| s.bg(white(fill::BUTTON)))
                 .child(ui::icon(icon, 14., white(0.45))),
@@ -322,7 +323,7 @@ impl Launcher {
                         .when(ui::light(), |d| d.border_1().border_color(ui::white(0.15)))
                         .cursor_pointer()
                         .hover(|s| s.opacity(0.9))
-                        .font_family(horizon_theme::glass::FONT)
+                        .font_family(crate::classic::FONT)
                         .text_size(px(15.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(gpui::rgb(0x100a1f))
@@ -342,7 +343,7 @@ impl Launcher {
         div()
             .flex()
             .flex_col()
-            .rounded(px(16.))
+            .rounded(px(radius::CONTROL))
             .bg(white(0.045))
             .border_1()
             .border_color(white(ui::edge::REST))
@@ -354,7 +355,7 @@ impl Launcher {
             .child(
                 div()
                     .mt(px(20.))
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(22.))
                     .line_height(px(27.5))

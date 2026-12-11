@@ -140,7 +140,7 @@ impl Launcher {
             card = card.child(self.storage_confirmation(asked, cx));
         }
         let summary = card;
-        let mut card = crate::glass::plate(horizon_theme::glass::radius::PANEL)
+        let mut card = crate::glass::plate(crate::classic::radius::PANEL)
             .flex()
             .flex_col()
             .p(px(8.));
@@ -194,10 +194,15 @@ impl Launcher {
             ));
         }
         let cards = div().flex().flex_col().gap(px(12.)).child(summary).child(card);
+        cards.children(self.native_mods_setting(cx))
+    }
+
+    pub(super) fn native_mods_setting(&mut self, cx: &mut Context<Self>) -> Option<Div> {
         if cfg!(windows) {
-            return cards;
+            return None;
         }
-        let mut card = crate::glass::plate(horizon_theme::glass::radius::PANEL).p(px(8.));
+        let t = self.theme;
+        let mut card = crate::glass::plate(crate::classic::radius::PANEL).p(px(8.));
         if self.settings.native_mods_allowed_at.is_some() {
             // Turn off asks first: it switches mods off in every instance, and each comes back
             // only from its own instance. Counting and switching off read every instance's
@@ -303,7 +308,7 @@ impl Launcher {
                 None,
             ));
         }
-        cards.child(card)
+        Some(card)
     }
 
     /// Counts the switched-on native mods and the instances holding them, on a worker, then

@@ -428,7 +428,8 @@ impl Launcher {
     /// patterns. Dark appearance only.
     pub(super) fn glass_console(&mut self, cx: &mut Context<Self>) -> Option<Div> {
         use crate::glass_ui::{self as ui, white};
-        use horizon_theme::glass::{ink, radius};
+        use crate::classic::radius;
+        use horizon_theme::glass::ink;
         let t = self.theme;
         let logs = self
             .client_home

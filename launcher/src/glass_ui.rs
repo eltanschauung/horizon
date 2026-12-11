@@ -7,7 +7,8 @@ use gpui::{
     ElementId, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, TextRun, Window,
 };
 use horizon_launcher::effects::Effects;
-use horizon_theme::glass::{fill, ink, radius, Glass};
+use crate::classic::{self, radius};
+use horizon_theme::glass::{fill, ink, Glass};
 use std::cell::Cell;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -120,7 +121,7 @@ pub fn setting_row(
         .gap_y(px(12.))
         .px(px(14.))
         .py(px(13.))
-        .rounded(px(12.))
+        .rounded(px(radius::ROW))
         .border_1()
         .border_color(gpui::transparent_black())
         .relative()
@@ -160,7 +161,7 @@ pub fn setting_row_stacked(
         .gap(px(16.))
         .px(px(14.))
         .py(px(13.))
-        .rounded(px(12.))
+        .rounded(px(radius::ROW))
         .border_1()
         .border_color(gpui::transparent_black())
         .relative()
@@ -196,7 +197,7 @@ pub fn wide_field(field: Stateful<Div>, focused: bool) -> Stateful<Div> {
         .border_0()
         .rounded(px(radius::ROW))
         .bg(white(if focused { 0.11 } else { 0.07 }))
-        .font_family(horizon_theme::glass::FONT)
+        .font_family(crate::classic::FONT)
         .text_size(px(14.))
         .relative()
         .when(focused, |d| d.child(focus_ring(radius::ROW)))
@@ -260,13 +261,24 @@ pub fn grad(angle: f32, from: Hsla, to: Hsla) -> gpui::Background {
     }
 }
 
-/// `shadows` with Glow on; with it off only the inset ones (a control's edge light, not a halo).
+/// Desktop controls use a short shadow rather than a coloured halo.
 pub fn glows(shadows: Vec<gpui::BoxShadow>) -> Vec<gpui::BoxShadow> {
-    if effects().glow {
-        shadows
-    } else {
-        shadows.into_iter().filter(|s| s.inset).collect()
-    }
+    shadows
+        .into_iter()
+        .filter_map(|mut shadow| {
+            if shadow.inset {
+                Some(shadow)
+            } else if effects().glow {
+                shadow.color = gpui::black().opacity(0.20);
+                shadow.blur_radius = shadow.blur_radius.min(px(3.));
+                shadow.offset = gpui::point(px(0.), px(1.));
+                shadow.spread_radius = px(0.);
+                Some(shadow)
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 /// White at `a`: the dark look's ink and fills. In light, the ink at `a`, so every part keeps
@@ -284,10 +296,10 @@ pub fn color(c: u32) -> Hsla {
     rgb(c).into()
 }
 
-/// Text at `size` px in Geist, white at `a`, at `weight`.
+/// Text in the system UI family, at the specified size, weight and ink opacity.
 pub fn text(size: f32, weight: FontWeight, a: f32) -> Div {
     div()
-        .font_family(horizon_theme::glass::FONT)
+        .font_family(crate::classic::FONT)
         .text_size(px(size))
         .line_height(px((size * 1.4).round()))
         .font_weight(weight)
@@ -486,11 +498,6 @@ fn lift_glow(t: f32) -> Vec<gpui::BoxShadow> {
     }])
 }
 
-/// The accent's lighter end, for the primary button's gradient (the mockup's `--accent2`).
-pub fn accent2() -> u32 {
-    horizon_theme::glass::mix_oklab(look().accent, 0xffffff, 0.25)
-}
-
 /// `d`, a card built by [`card`] with its children in, wrapped to rise [`crate::motion::LIFT`] px
 /// on the spring while the pointer is on it: its outline warms from white to the accent and a glow
 /// opens under it, as the site's cards do. Pressing sinks it [`crate::motion::PRESS`] px instead.
@@ -528,9 +535,7 @@ pub fn card(id: impl Into<SharedString>, r: f32, t: &Theme) -> Stateful<Div> {
     )
 }
 
-/// One pass of light across a primary button while the pointer is on it (the site's sheen): a
-/// narrow band of white, sliding through on the spring. Put it inside the button, before its
-/// label; it is gone again by the time the spring settles. Reduced motion shows nothing.
+/// A brief highlight along the upper bevel when the pointer enters a primary button.
 pub fn sheen(id: &SharedString) -> AnyElement {
     // Out of the flow in every state: an in-flow rest div would sit in the button's gap and
     // widen it, so the button would narrow the moment the pointer arrives.
@@ -548,15 +553,15 @@ pub fn sheen(id: &SharedString) -> AnyElement {
     };
     let band = div()
         .absolute()
-        .top_0()
-        .bottom_0()
+        .top(px(1.))
+        .h(px(2.))
         .w(gpui::relative(0.55))
         // shortcut: GPUI gradients stop at two colours, so the sheen fades in but not out
         // again; a second band mirrored would restore the full pass.
         .bg(gpui::linear_gradient(
             105.,
             gpui::linear_color_stop(gpui::white().opacity(0.), 0.),
-            gpui::linear_color_stop(gpui::white().opacity(0.3), 1.),
+            gpui::linear_color_stop(gpui::white().opacity(0.24), 1.),
         ));
     static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
     let start = *START.get_or_init(std::time::Instant::now);
@@ -614,14 +619,12 @@ pub fn bar(value: f32, accent_soft: u32) -> Div {
     div()
         .h(px(4.))
         .w_full()
-        .rounded_full()
         .overflow_hidden()
         .bg(white(fill::ACTIVE))
         .child(
             div()
                 .h_full()
-                .rounded_full()
-                .w(gpui::relative(value.clamp(0., 1.)))
+                        .w(gpui::relative(value.clamp(0., 1.)))
                 .bg(color(accent_soft)),
         )
 }
@@ -730,9 +733,7 @@ pub fn icon_button(
     keyboard(track_hover(d.child(glyph), id), t)
 }
 
-/// A top-bar page, as the site's nav: a naked tab — no plate, no pill — its label brightening and
-/// a faint fill arriving under the pointer, with the sunrise bar growing under it: a gradient
-/// line, half out on hover and all the way out with a glow on the page it names (`open`).
+/// A square desktop tab in the existing top bar.
 pub fn nav_tab(
     id: impl Into<SharedString>,
     label: impl Into<SharedString>,
@@ -740,44 +741,6 @@ pub fn nav_tab(
     t: &Theme,
 ) -> Stateful<Div> {
     let id = id.into();
-    let look = look();
-    let bar = div()
-        .absolute()
-        .bottom(px(1.))
-        .h(px(2.))
-        .rounded(px(2.))
-        .bg(grad(90., color(look.accent_soft), color(look.accent)));
-    let bar = if open {
-        bar.left(px(12.))
-            .right(px(12.))
-            .shadow(glows(vec![gpui::BoxShadow {
-                color: color(look.accent).opacity(0.9),
-                offset: gpui::point(px(0.), px(0.)),
-                blur_radius: px(10.),
-                spread_radius: px(0.),
-                inset: false,
-            }]))
-            .into_any_element()
-    } else {
-        // Grows from the middle out to 80 % of the tab, at 70 % strength, on the spring.
-        crate::hover_ease(
-            &id,
-            move || {
-                div()
-                    .absolute()
-                    .bottom(px(1.))
-                    .h(px(2.))
-                    .rounded(px(2.))
-                    .bg(grad(90., color(look.accent_soft), color(look.accent)))
-            },
-            move |d, t| {
-                d.left(gpui::relative(0.5 - 0.4 * t))
-                    .right(gpui::relative(0.5 - 0.4 * t))
-                    .opacity(0.7 * t)
-            },
-            crate::motion::SPRING,
-        )
-    };
     let label: SharedString = label.into();
     keyboard(
         track_hover(
@@ -791,7 +754,7 @@ pub fn nav_tab(
                 .px(px(13.))
                 .rounded(px(radius::CONTROL))
                 .cursor_pointer()
-                .font_family(horizon_theme::glass::FONT)
+                .font_family(crate::classic::FONT)
                 .text_size(px(14.5))
                 .line_height(px(20.))
                 .font_weight(FontWeight::MEDIUM)
@@ -801,7 +764,11 @@ pub fn nav_tab(
                         .child(back_tint(radius::CONTROL, white(0.04)))
                 })
                 .child(div().relative().child(label))
-                .child(bar),
+                .when(open, |d| {
+                    d.bg(selection_fill())
+                        .border_1()
+                        .border_color(color(look().accent_soft))
+                }),
             id,
         ),
         t,
@@ -815,7 +782,7 @@ const POPOVER_PADDING: f32 = 6.;
 
 /// Width needed to fit the longest translated row, including the icon and both paddings.
 pub fn menu_content_width(window: &Window, labels: &[&str]) -> f32 {
-    let font = gpui::font(horizon_theme::glass::FONT);
+    let font = gpui::font(crate::classic::FONT);
     let widest = labels
         .iter()
         .map(|&label| {
@@ -898,37 +865,19 @@ pub fn popover(width: f32) -> Div {
         .flex_col()
 }
 
-/// What a dialog or the palette lays over the launcher (`bg-[#07050f]/50 backdrop-blur-xl`):
-/// GPUI can't blur what it drew, so the scene's blurred copy (a menu's, `hzl-float`) covers the
-/// page. The scrim goes over it.
-pub fn scrim_backdrop() -> impl IntoElement {
-    crate::glass::backdrop(crate::glass::Kind::Float, 0.)
-}
-
-/// The scrim over [`scrim_backdrop`]: 50 % in the dark look, 20 % in light, so the dimmed
-/// launcher stays day-lit.
+/// Modal shading leaves the tiled backdrop visible behind desktop-style dialogs.
 pub fn scrim() -> Hsla {
-    color(horizon_theme::glass::SCRIM).opacity(if light() { 0.2 } else { 0.5 })
+    gpui::black().opacity(if light() { 0.32 } else { 0.52 })
 }
 
-/// A dialog's plate, round at `radius` (`hzl-glass` over the scrim): its piece of the scene
-/// under the scrim's dimming, then the plates' white. The content goes after it.
 pub fn dialog_plate(radius: f32) -> Div {
-    let layer = |c: Hsla| {
-        div()
-            .absolute()
-            .top_0()
-            .left_0()
-            .size_full()
-            .rounded(px(radius))
-            .bg(c)
-    };
-    crate::glass::plate(radius)
-        // Light plates are already day-lit: no dimming under them.
-        .child(layer(
-            color(horizon_theme::glass::SCRIM).opacity(if light() { 0. } else { 0.5 }),
-        ))
-        .child(layer(white(horizon_theme::glass::TINT)))
+    crate::glass::plate(radius).shadow(vec![gpui::BoxShadow {
+        color: gpui::black().opacity(0.42),
+        offset: gpui::point(px(3.), px(3.)),
+        blur_radius: px(1.),
+        spread_radius: px(0.),
+        inset: false,
+    }])
 }
 
 /// Text on a white button (`SOLID`): `#100a1f`, medium.
@@ -969,7 +918,7 @@ pub fn solid(
                 }])
             })
             .active(|s| s.opacity(0.85))
-            .font_family(horizon_theme::glass::FONT)
+            .font_family(crate::classic::FONT)
             .text_size(px(size))
             .font_weight(FontWeight::MEDIUM)
             .text_color(on_paper())
@@ -978,31 +927,19 @@ pub fn solid(
     )
 }
 
-/// A big square button with one icon (`BIG_ICON`): 56 px, white at 8 %, 13 % under the pointer;
-/// the glyph white at 80 %, white under the pointer.
+/// A square icon button at the existing 56 px size.
 pub fn big_icon(id: impl Into<SharedString>, name: &'static str, t: &Theme) -> Stateful<Div> {
-    let id = id.into();
-    let group = SharedString::from(format!("{id}-group"));
-    let glyph = icon(name, 21., white(ink::STRONG))
-        .group_hover(group.clone(), |s| s.text_color(white(ink::FULL)));
     keyboard(
-        div()
-            .id(id)
-            .group(group)
+        raised(div()
+            .id(id.into())
             .relative()
             .flex()
             .flex_none()
             .items_center()
             .justify_center()
             .size(px(56.))
-            .rounded(px(radius::LARGE))
-            .bg(white(fill::BUTTON))
-            .border_1()
-            .border_color(white(edge::REST))
-            .active(|s| s.bg(white(0.18)))
             .cursor_pointer()
-            .child(back_edge(radius::LARGE, 0.05, true))
-            .child(glyph.relative()),
+            .child(icon(name, 21., color(classic::BUTTON_INK)).relative())),
         t,
     )
 }
@@ -1127,7 +1064,7 @@ pub fn quiet_icon(
         .border_color(white(edge::REST))
         .active(|s| s.bg(white(0.18)))
         .cursor_pointer()
-        .font_family(horizon_theme::glass::FONT)
+        .font_family(crate::classic::FONT)
         .text_size(px(14.))
         .font_weight(FontWeight::MEDIUM)
         .text_color(white(ink::FULL))
@@ -1240,12 +1177,10 @@ pub fn link(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Stat
 pub fn field(focused: bool, invalid: bool) -> Div {
     let bg: Hsla = if invalid {
         rgba(horizon_theme::glass::DANGER_HOVER << 8 | 0x1f).into()
+    } else if light() {
+        gpui::white()
     } else {
-        white(if focused {
-            fill::FIELD_FOCUS
-        } else {
-            fill::FIELD
-        })
+        color(if focused { 0x282b2e } else { 0x232323 })
     };
     div()
         .relative()
@@ -1265,11 +1200,11 @@ pub fn field(focused: bool, invalid: bool) -> Div {
             white(edge::REST)
         })
         .child(back_edge(radius::ROW, 0., true))
-        .font_family(horizon_theme::glass::FONT)
+        .font_family(crate::classic::FONT)
         .text_size(px(14.))
 }
 
-/// A switch (`Toggle`): 40×24, round; the accent with an `on_accent` knob on the right while on,
+/// A square switch (`Toggle`): 40×24; the accent with an `on_accent` knob on the right while on,
 /// white at 14 % with a white knob at 70 % on the left while off.
 pub fn toggle(
     id: impl Into<SharedString>,
@@ -1283,7 +1218,6 @@ pub fn toggle(
         .absolute()
         .top(px(4.))
         .size(px(16.))
-        .rounded_full()
         .bg(if on { color(on_accent) } else { white(0.7) });
     let knob = crate::motion::knob(&id, on, knob, 4., 16.);
     keyboard(
@@ -1293,23 +1227,41 @@ pub fn toggle(
             .flex_none()
             .w(px(40.))
             .h(px(24.))
-            .rounded_full()
             .bg(if on {
                 color(accent)
             } else {
                 white(fill::BUTTON_HOVER)
             })
+            .border_1()
+            .border_color(white(0.28))
             .cursor_pointer()
             .child(knob),
         t,
     )
 }
 
-/// The generic [`button`](crate::button) in the glass look, 36 px: `Primary` is the mockup's
-/// `PLAY` (the accent, semibold), `Secondary` its `QUIET` (white at 8 %, 14 % under the pointer),
-/// `Ghost` its text button (white at 70 %, white on 6 % under the pointer).
+/// A raised button face shared by standard controls and the split Play button.
+pub fn raised(d: Stateful<Div>) -> Stateful<Div> {
+    d.rounded(px(radius::CONTROL))
+        .bg(grad(180., color(classic::BUTTON_HOVER), color(classic::BUTTON)))
+        .border_1()
+        .border_color(color(classic::BUTTON_EDGE))
+        .text_color(color(classic::BUTTON_INK))
+        .shadow(classic::bevel(false))
+        .hover(|s| s.bg(color(classic::BUTTON_HOVER)).border_color(color(look().accent_soft)))
+        .active(|s| s.bg(color(classic::BUTTON_PRESSED)).shadow(classic::bevel(true)))
+}
+
+fn selection_fill() -> Hsla {
+    if light() {
+        color(classic::BUTTON_PRESSED)
+    } else {
+        color(horizon_theme::glass::mix_oklab(look().accent, classic::SELECTED_DARK, 0.24))
+    }
+}
+
+/// A launcher action in the desktop style, at the existing control dimensions.
 pub fn button(id: SharedString, label: SharedString, kind: Kind, t: &Theme) -> Stateful<Div> {
-    let look = look();
     let d = div()
         .id(id.clone())
         .relative()
@@ -1320,74 +1272,16 @@ pub fn button(id: SharedString, label: SharedString, kind: Kind, t: &Theme) -> S
         .gap(px(8.))
         .h(px(36.))
         .px(px(14.))
-        .rounded(px(radius::CONTROL))
         .cursor_pointer()
-        .font_family(horizon_theme::glass::FONT)
+        .font_family(classic::FONT)
         .text_size(px(14.))
         .line_height(px(20.))
         .font_weight(FontWeight::MEDIUM);
     let d = match kind {
-        Kind::Primary => {
-            let id2 = id.clone();
-            let accent2 = self::accent2();
-            d.overflow_hidden()
-                .bg(grad(135., color(look.accent), color(accent2)))
-                .border_1()
-                .border_color(white(0.16))
-                .text_color(color(look.on_accent))
-                .font_weight(FontWeight::SEMIBOLD)
-                .shadow(glows(vec![
-                    // The site's primary: a light line along the top edge, a glow under it.
-                    gpui::BoxShadow {
-                        color: gpui::white().opacity(0.22),
-                        offset: gpui::point(px(0.), px(1.)),
-                        blur_radius: px(0.),
-                        spread_radius: px(0.),
-                        inset: true,
-                    },
-                    gpui::BoxShadow {
-                        color: color(look.accent).opacity(0.7),
-                        offset: gpui::point(px(0.), px(6.)),
-                        blur_radius: px(22.),
-                        spread_radius: px(-8.),
-                        inset: false,
-                    },
-                ]))
-                .hover(move |s| {
-                    s.border_color(white(0.34)).shadow(glows(vec![
-                        gpui::BoxShadow {
-                            color: gpui::white().opacity(0.28),
-                            offset: gpui::point(px(0.), px(1.)),
-                            blur_radius: px(0.),
-                            spread_radius: px(0.),
-                            inset: true,
-                        },
-                        gpui::BoxShadow {
-                            color: color(look.accent).opacity(0.95),
-                            offset: gpui::point(px(0.), px(12.)),
-                            blur_radius: px(34.),
-                            spread_radius: px(-8.),
-                            inset: false,
-                        },
-                        gpui::BoxShadow {
-                            color: color(look.accent).opacity(0.5),
-                            offset: gpui::point(px(0.), px(0.)),
-                            blur_radius: px(0.),
-                            spread_radius: px(1.),
-                            inset: false,
-                        },
-                    ]))
-                })
-                .active(|s| s.opacity(0.92).shadow(Vec::new()))
-                .child(sheen(&id2))
-        }
-        Kind::Secondary => d
-            .bg(white(fill::BUTTON))
-            .border_1()
-            .border_color(white(edge::REST))
-            .text_color(white(ink::FULL))
-            .active(|s| s.bg(white(0.18)))
-            .child(hover_edge(&id, radius::CONTROL, 0.06, true)),
+        Kind::Primary => raised(d.overflow_hidden())
+            .font_weight(FontWeight::BOLD)
+            .child(sheen(&id)),
+        Kind::Secondary => raised(d),
         Kind::Ghost => d
             .text_color(white(ink::BODY))
             .hover(|s| s.text_color(white(ink::FULL)))
@@ -1519,7 +1413,7 @@ pub fn pill_tab(id: impl Into<SharedString>, on: bool, h: f32, t: &Theme) -> Sta
                 .px(px(12.))
                 .rounded(px(radius::CONTROL))
                 .cursor_pointer()
-                .font_family(horizon_theme::glass::FONT)
+                .font_family(crate::classic::FONT)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(white(if on { ink::FULL } else { ink::BODY }))
                 .when(!on, |d| {
@@ -1549,32 +1443,16 @@ pub fn pill_strip(
             .enumerate()
             .map(|(i, tab)| tab.child(pill_probe(id, i, origin.clone()))),
     );
-    let accent = look().accent;
+    let selected = selection_fill();
+    let edge = color(look().accent_soft);
     let pill = sliding_pill(id, active, move || {
         div()
             .absolute()
             .top(px(top))
             .h(px(h))
-            .rounded(px(radius::CONTROL))
-            .bg(grad(180., white(0.16), white(0.07)))
+            .bg(selected)
             .border_1()
-            .border_color(white(edge::STRONG))
-            .shadow(glows(vec![
-                gpui::BoxShadow {
-                    color: gpui::white().opacity(0.18),
-                    offset: gpui::point(px(0.), px(1.)),
-                    blur_radius: px(0.),
-                    spread_radius: px(0.),
-                    inset: true,
-                },
-                gpui::BoxShadow {
-                    color: color(accent).opacity(0.45),
-                    offset: gpui::point(px(0.), px(6.)),
-                    blur_radius: px(18.),
-                    spread_radius: px(-8.),
-                    inset: false,
-                },
-            ]))
+            .border_color(edge)
     });
     // The pill first, so the names are drawn over it.
     div().relative().children(pill).child(row)
@@ -1617,9 +1495,9 @@ pub fn segments<T: Copy + PartialEq + 'static>(
             .justify_center()
             .h(px(32.))
             .px(px(12.))
-            .rounded(px(radius::CONTROL - 1.))
+            .rounded(px(radius::CONTROL))
             .cursor_pointer()
-            .font_family(horizon_theme::glass::FONT)
+            .font_family(crate::classic::FONT)
             .text_size(px(13.5))
             .line_height(px(20.))
             .font_weight(FontWeight::MEDIUM)
@@ -1639,7 +1517,7 @@ pub fn segments<T: Copy + PartialEq + 'static>(
             .absolute()
             .top(px(3.))
             .bottom(px(3.))
-            .rounded(px(radius::CONTROL - 1.))
+            .rounded(px(radius::CONTROL))
             .border_1()
             .border_color(color(look().accent).opacity(0.6))
             .bg(color(look().accent).opacity(0.2))
@@ -1667,7 +1545,7 @@ pub fn page_head(title: impl Into<SharedString>, note: impl Into<SharedString>) 
         .child(
             // A compact title: the page's content, not its name, gets the height.
             div()
-                .font_family(horizon_theme::glass::DISPLAY_FONT)
+                .font_family(crate::classic::FONT)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_size(px(32.))
                 .line_height(px(36.))
@@ -1712,7 +1590,7 @@ impl Render for Tip {
             .bg(rgb(look().base))
             .border_1()
             .border_color(white(0.12))
-            .font_family(horizon_theme::glass::FONT)
+            .font_family(crate::classic::FONT)
             .text_size(px(13.))
             .text_color(white(ink::FULL))
             .child(self.0.clone())

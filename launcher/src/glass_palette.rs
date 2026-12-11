@@ -85,7 +85,7 @@ impl Launcher {
             }
         }
         // `in_top_bar`: a page the top bar hides stays out of the palette too.
-        for (page, label, _) in Page::in_top_bar().chain([(Page::Settings, "Settings", "")]) {
+        for (page, label, _) in Page::palette_pages().chain([(Page::Settings, "Settings", "")]) {
             all.push(Command {
                 label: trf("Open {page}", &[("page", tr(label))]),
                 hint: tr("Page").to_string(),
@@ -217,7 +217,7 @@ impl Launcher {
             .h(px(48.))
             .px(px(12.))
             .cursor_text()
-            .font_family(horizon_theme::glass::FONT)
+            .font_family(crate::classic::FONT)
             .text_size(px(15.))
             .text_color(white(ink::FULL))
             .child(ui::icon("search-01", 20., white(0.55)))
@@ -339,7 +339,6 @@ impl Launcher {
                 .pt(px(h * 0.14))
                 .occlude()
                 .on_scroll(|_, _, cx| cx.stop_propagation())
-                .child(ui::scrim_backdrop())
                 .child(
                     div()
                         .absolute()

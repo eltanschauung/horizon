@@ -306,7 +306,8 @@ impl Launcher {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         use crate::glass_ui::{self as ui, white};
-        use horizon_theme::glass::{ink, radius};
+        use crate::classic::radius;
+        use horizon_theme::glass::ink;
         let t = self.theme;
         let panel = || {
             div()
@@ -328,7 +329,7 @@ impl Launcher {
             .child(
                 div()
                     .mt(px(8.))
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(28.))
                     .line_height(px(35.))
@@ -481,7 +482,7 @@ impl Launcher {
                         .bg(gpui::white())
                         .cursor_pointer()
                         .hover(|s| s.opacity(0.9))
-                        .font_family(horizon_theme::glass::FONT)
+                        .font_family(crate::classic::FONT)
                         .text_size(px(15.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(gpui::rgb(horizon_theme::glass::ON_LIGHT))
@@ -538,7 +539,6 @@ impl Launcher {
             .p(px(24.))
             .on_scroll(|_, _, cx| cx.stop_propagation())
             .occlude()
-            .child(ui::scrim_backdrop())
             .child(
                 div()
                     .absolute()

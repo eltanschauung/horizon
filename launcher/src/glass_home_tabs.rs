@@ -80,8 +80,7 @@ impl Launcher {
             .gap(px(2.))
             .px(px(8.))
             .pt(px(8.))
-            .pb(px(4.))
-            .child(crate::glass::measure(self.home_strip.clone()));
+            .pb(px(4.));
         let strip = ui::pill_strip("home-tabs", active, 38., 8., row, items).w_full();
         let body: Option<AnyElement> = match open {
             // The glass look has no Overview: its pieces live in their own tabs, Versions has the
@@ -105,11 +104,7 @@ impl Launcher {
             ),
             HomeTab::Console => self.glass_console(cx).map(IntoElement::into_any_element),
         };
-        div()
-            .relative()
-            // `mt-12` under the head, of which Home's own gap gives 28.
-            .mt(px(20.))
-            .child(crate::glass::tabbed(self.home_strip.clone()))
+        crate::glass::plate(crate::classic::radius::PANEL)
             .child(
                 div()
                     .relative()

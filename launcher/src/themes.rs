@@ -2,15 +2,15 @@
 //! Home.
 //!
 //! An accent is a hue, and the player may pick any of them; seven hues have names, as shortcuts.
-//! Horizon's violet is the default. Another hue turns the violet tokens (`horizon_theme::Blocks`'
+//! Blue-gray is the default. Another hue shifts the palette tokens (`horizon_theme::Blocks`'
 //! accent and the main action's face, bevel and lip) to it, keeping their saturation and
-//! lightness, then darkens or lightens each just enough to read as well as the violet does: white
+//! lightness, then darkens or lightens each just enough to maintain contrast: white
 //! on the face at 4.5:1, the accent at 3:1 on every background.
 use horizon_theme::night::{Land, Mood, Night, SkyArt};
 use horizon_theme::{contrast, Blocks};
 use std::path::{Path, PathBuf};
 
-/// An accent: a hue in degrees, or none for Horizon's violet, whose tokens are the palette's own
+/// An accent: a hue in degrees, or none for the default steel blue, whose tokens are the palette's own
 /// and stay untouched; and for a colour typed as hex, that colour (the glass look wears it as
 /// is, the light look takes its hue).
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -512,8 +512,9 @@ pub const TAIGA: Theme = Theme {
     look: Look::Painted,
 };
 
-/// Horizon's own theme's line in Settings.
-pub const HORIZON_DESCRIPTION: &str = "Violet accents";
+/// The default theme in Settings.
+pub const DEFAULT_NAME: &str = "Nostalgia";
+pub const DEFAULT_DESCRIPTION: &str = "Old Minecraft launcher themed";
 
 /// The launcher themes past Horizon's own sky: the featured families first, then the older ones.
 pub const THEMES: [Theme; 10] = [
@@ -537,15 +538,14 @@ pub fn accent_key(id: Option<&str>) -> &str {
     theme(id).map_or(HORIZON, |t| t.id)
 }
 
-/// The accent a theme starts with: the one last picked under it, else its own (violet for
-/// Horizon's).
+/// The accent a theme starts with: the one last picked under it, else its own (blue-gray for Horizon's).
 pub fn starting_accent(
     id: Option<&str>,
     kept: &std::collections::BTreeMap<String, Accent>,
 ) -> Accent {
     kept.get(accent_key(id))
         .copied()
-        .unwrap_or_else(|| theme(id).map_or(Accent::VIOLET, |t| t.accent.accent()))
+        .unwrap_or_else(|| theme(id).map_or(Accent::STEEL, |t| t.accent.accent()))
 }
 
 /// The theme named `id` (`Settings::theme`); None for Horizon's own sky or a name this launcher
@@ -556,14 +556,14 @@ pub fn theme(id: Option<&str>) -> Option<&'static Theme> {
 
 /// The glass look's colour for each of [`Accent::ALL`]: the mockup's swatches.
 pub const SWATCHES: [u32; 7] = [
-    0x6b4bff, 0x2563eb, 0x0f766e, 0x15803d, 0xc2410c, 0xdc2626, 0xbe185d,
+    0x597490, 0x2563eb, 0x0f766e, 0x15803d, 0xc2410c, 0xdc2626, 0xbe185d,
 ];
 
 /// [`Accent::ALL`]'s names, in its order.
-const NAMES: [&str; 7] = ["violet", "blue", "teal", "green", "amber", "red", "pink"];
+const NAMES: [&str; 7] = ["steel", "blue", "teal", "green", "amber", "red", "pink"];
 
 impl Accent {
-    pub const VIOLET: Accent = Accent {
+    pub const STEEL: Accent = Accent {
         hue: None,
         rgb: None,
     };
@@ -593,7 +593,7 @@ impl Accent {
     };
 
     pub const ALL: [Accent; 7] = [
-        Self::VIOLET,
+        Self::STEEL,
         Self::BLUE,
         Self::TEAL,
         Self::GREEN,
@@ -623,7 +623,7 @@ impl Accent {
     }
 
     /// The colour the glass look wears: the one typed, a named accent's swatch, else the hue at
-    /// the violet's saturation and lightness.
+    /// the default accent's saturation and lightness.
     pub fn rgb(self) -> u32 {
         if let Some(rgb) = self.rgb {
             return rgb;
@@ -654,7 +654,7 @@ impl Accent {
             .position(|a| *a == self)
             .map(|i| NAMES[i].to_owned());
         named.unwrap_or_else(|| match self.hue {
-            None => "violet".to_owned(),
+            None => "steel".to_owned(),
             Some(hue) => format!("{hue}"),
         })
     }
@@ -668,8 +668,8 @@ impl Accent {
                 .flatten()
                 .map(Self::from_rgb);
         }
-        let name = if name == "purple" || name == "default" {
-            "violet"
+        let name = if matches!(name.as_str(), "violet" | "purple" | "default") {
+            "steel"
         } else {
             &name
         };
@@ -682,7 +682,7 @@ impl Accent {
             .map(Self::custom)
     }
 
-    /// Its hue in degrees; None for the violet, whose tokens stay as they are.
+    /// Its hue in degrees; None for the default, which keeps the palette's colors.
     pub fn hue(self) -> Option<f32> {
         self.hue
     }

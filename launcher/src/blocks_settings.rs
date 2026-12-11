@@ -177,7 +177,6 @@ impl Launcher {
                 .into_any_element(),
             ),
         };
-        let mono = |s: String| div().font_family(theme::MONO).child(s).into_any_element();
         let plain = |s: &str| div().child(tr(s).to_string()).into_any_element();
         if t.glass {
             return self.glass_settings(
@@ -211,7 +210,7 @@ impl Launcher {
                 div()
                     .flex()
                     .flex_col()
-                    .child(group("Account", "user").mt_0())
+                    .child(group("Accounts", "user").mt_0())
                     .child(accounts)
                     .child(self.ely_panel(cx))
                     .child(group("Updates", "reload"))
@@ -246,10 +245,11 @@ impl Launcher {
                         Some(prune.into_any_element()),
                         &t,
                     ))
-                    .child(group("Launcher", "monitor"))
+                    .child(group("Appearance", "monitor"))
                     .child(self.launcher_theme_row(cx))
                     .child(self.accent_row(cx))
                     .child(self.home_background_row(cx))
+                    .child(group("General", "sliders-horizontal"))
                     .child(self.language_row(cx))
                     .child(self.while_playing_row(n + 3, cx))
                     .child(index_row(
@@ -257,34 +257,6 @@ impl Launcher {
                         tr("Show the Horizon logo at startup"),
                         Some(plain("Shown for a moment while the version list loads.")),
                         Some(opening.into_any_element()),
-                        &t,
-                    ))
-                    .child(group("Network", "globe"))
-                    .child(self.proxy_row(n + 4, cx))
-                    .child(group("Game", "gamepad"))
-                    .child(self.game_architecture_row(n + 5, cx))
-                    .child(self.game_args_row(n + 6, cx))
-                    .child(group("AI", "terminal"))
-                    .child(self.no_ai_row(n + 6, cx))
-                    .child(group("About", "info-box"))
-                    .child(self.location_row(n + 9, cx))
-                    .child(index_row(
-                        n + 10,
-                        tr("Logs"),
-                        Some(mono(format!(
-                            "{}  ·  {}",
-                            short(&backend::logs_dir()),
-                            tr("crash reports beside it")
-                        ))),
-                        Some(
-                            button("open-logs", "Open", Kind::Secondary, &t)
-                                .on_click(|_, _, cx| {
-                                    let dir = backend::logs_dir();
-                                    let _ = std::fs::create_dir_all(&dir);
-                                    crate::glass_toast::open(cx, &dir);
-                                })
-                                .into_any_element(),
-                        ),
                         &t,
                     ))
                     .when(cfg!(target_os = "linux"), |d| {
@@ -299,10 +271,10 @@ impl Launcher {
                             Some(menu_entry.into_any_element()),
                             &t,
                         ))
-                    }),
+                    })
+                    .children(self.native_mods_setting(cx))
+                    .child(self.collection_section(cx)),
             )
-            .child(self.collection_section(cx))
-            .children(self.agents_section(cx))
     }
 
     pub(crate) fn request_native_build_consent(&mut self) {
@@ -352,7 +324,7 @@ impl Launcher {
                 .children(name.map(|name| div().font_weight(FontWeight::BOLD).child(name)))
                 .child(tr("These mods are programs that run inside your game. Like any program you install, they can read and change your files. Allow them only if you trust who made them."))
                 .children(horizon_launcher::rust_toolchain::installed().is_none().then(|| trf("Horizon will first download a compiler ({size}) to build them.", &[("size", &size)])))
-                .child(tr("You can take this permission back in Settings > Storage."))
+                .child(tr("You can take this permission back in Settings > General."))
                 .children(self.consent_error.clone().map(|error| div().text_color(t.danger).child(error)))
                 .children(bytes.is_none().then(|| div().text_color(t.danger).child(tr("Native mods can't be built on this computer, so they can't be allowed here."))))
                 .child(div().flex().justify_end().gap(px(12.))

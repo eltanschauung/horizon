@@ -7,7 +7,8 @@ use crate::glass_ui::{self as ui, white, Tone};
 use crate::instances_page::java_line;
 use gpui::{anchored, canvas, deferred, point};
 use horizon_launcher::instances::{Icon, Instance, Kind as InstanceKind};
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::{fill, ink};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -126,7 +127,7 @@ impl Launcher {
         if let Some(picture) = self.instance_picture(i, size) {
             return instance_icons::centred(picture, size, self.scale).into_any_element();
         }
-        let r = px((size * 0.26).round());
+        let r = px(radius::ROW);
         let mut colour = self.look.accent;
         match &i.icon {
             Some(Icon::Colour(hex)) => {
@@ -165,11 +166,7 @@ impl Launcher {
             .size(px(size))
             .rounded(r)
             .bg(ui::color(colour))
-            .font_family(if letter >= 40. {
-                horizon_theme::glass::DISPLAY_FONT
-            } else {
-                horizon_theme::glass::HEADING_FONT
-            })
+            .font_family(crate::classic::FONT)
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(letter))
             .line_height(px(letter))
@@ -278,7 +275,7 @@ impl Launcher {
                 &self.rooms,
                 &room_key,
                 &i.name,
-                horizon_theme::glass::FONT,
+                crate::classic::FONT,
                 14.,
                 FontWeight::SEMIBOLD,
             );
@@ -538,7 +535,6 @@ impl Launcher {
             .gap(px(4.))
             .h(px(24.))
             .px(px(10.))
-            .rounded_full()
             .border_1()
             .border_color(white(ui::edge::STRONG))
             .bg(white(fill::ACTIVE))
@@ -852,41 +848,18 @@ impl Launcher {
 
     }
 
-    /// The glass top bar shows the page tabs and player account.
-    pub(super) fn glass_topbar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    /// Player account controls and transient launcher messages.
+    pub(super) fn glass_topbar(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let compact = self.window_width < crate::glass_home::COMPACT;
-        // Near the window's smallest width (960) the page tabs need all the room: the player is
-        // only a face and Sign in only its logo, each with a tooltip.
         let tight = self.window_width < 1000.;
-        let mut tabs = div()
-            .flex()
-            .items_center()
-            .gap(px(if compact { 2. } else { 4. }))
-            .min_w_0();
-        for (page, label, _) in Page::in_top_bar() {
-            let mut item = ui::nav_tab(format!("nav-{label}"), tr(label), self.page == page, &t);
-            if compact {
-                item = item.px(px(8.));
-            }
-            tabs = tabs.child(
-                item.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.go(page);
-                    cx.notify();
-                })),
-            );
-        }
-        let performance = self.settings.performance();
-        let strip = self.nav_strip.render(tabs, &t, performance, window);
-
         let (name, how) = self.who_plays();
         let face = match self.accounts.player() {
             Player::Account(_) => self.accounts.selected().map(|a| a.uuid.clone()),
             _ => Some(profile_heads::offline_key(&name)),
         };
         let open = self.account_menu;
-        // Signed out, the chip is only the face: the Sign in with Microsoft button beside it
-        // says it once, and the page tabs keep their room.
+        // Compact windows leave account names in the menu and tooltip.
         let signed_in = face.is_some() && !tight;
         let chip =
             div()
@@ -979,8 +952,6 @@ impl Launcher {
                 &t,
             )
         });
-        // The build log isn't a top-bar button: it pushed the pages off the bar during a build.
-        // It opens from the build card and from each mod's menu.
         div()
             .flex()
             .flex_none()
@@ -990,7 +961,6 @@ impl Launcher {
             .pl(px(MARGIN))
             .pr(px(MARGIN + 8.))
             .pt(px(4.))
-            .child(strip)
             .children(self.toast_in_topbar())
             .child(
                 div()
@@ -1040,7 +1010,7 @@ impl Launcher {
                             div()
                                 .relative()
                                 .size(px(30.))
-                                .rounded(px(8.))
+                                .rounded(px(radius::CONTROL))
                                 .overflow_hidden()
                                 .child(
                                     self.profile_heads.draw(

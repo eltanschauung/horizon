@@ -20,7 +20,8 @@
 
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use horizon_theme::glass::{ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::ink;
 
 /// The project card's width (`lg:grid-cols-[minmax(0,1fr)_360px]`).
 const DETAIL: f32 = 360.;
@@ -330,11 +331,11 @@ impl Launcher {
                 .gap(px(8.))
                 .h(px(44.))
                 .px(px(14.))
-                .rounded(px(12.))
+                .rounded(px(radius::CONTROL))
                 .bg(white(if open { 0.11 } else { 0.07 }))
                 .hover(|s| s.bg(white(0.11)))
                 .cursor_pointer()
-                .font_family(horizon_theme::glass::FONT)
+                .font_family(crate::classic::FONT)
                 .text_size(px(14.))
                 .text_color(white(ink::FULL))
                 .child(trf("Sort by: {order}", &[("order", tr(name))]))
@@ -616,7 +617,7 @@ impl Launcher {
                 div()
                     .flex_none()
                     .size(px(40.))
-                    .rounded(px(8.))
+                    .rounded(px(radius::CONTROL))
                     .overflow_hidden()
                     .child(icon),
             )
@@ -817,14 +818,14 @@ impl Launcher {
                 .child(
                     div()
                         .size(px(64.))
-                        .rounded(px(12.))
+                        .rounded(px(radius::CONTROL))
                         .overflow_hidden()
                         .child(icon),
                 )
                 .child(
                     div()
                         .mt(px(20.))
-                        .font_family(horizon_theme::glass::DISPLAY_FONT)
+                        .font_family(crate::classic::FONT)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_size(px(24.))
                         .line_height(px(30.))

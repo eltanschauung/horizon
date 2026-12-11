@@ -2,30 +2,10 @@
 use super::*;
 
 impl Launcher {
-    /// The top bar: the mark and name over the sidebar (in the title bar on Windows and Linux
-    /// client-side decorations), the pages with their icons, then the account and Settings.
-    /// The top bar over the pages: their tabs, then the account chip and Settings. No plate: the
-    /// sky shows through, under a 1 px rule.
+    /// Player account, Settings and build status controls.
     pub(crate) fn topbar(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let n = t.night;
-        let mut nav = div()
-            .flex()
-            .flex_1()
-            .min_w_0()
-            .flex_wrap()
-            .items_center()
-            .gap(px(4.));
-        for (page, label, _) in Page::in_top_bar() {
-            nav = nav.child(
-                shell::tab(format!("nav-{label}"), tr(label), self.page == page, &t).on_click(
-                    cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.go(page);
-                        cx.notify();
-                    }),
-                ),
-            );
-        }
         // A signed-in account shows its face (its skin, else its UUID's default).
         let (name, how) = self.who_plays();
         let face = self.accounts.selected().map(|a| a.uuid.clone());
@@ -114,7 +94,6 @@ impl Launcher {
             .pr(px(12.))
             .border_b_1()
             .border_color(plate::alpha(n.stroke, n.rule_alpha))
-            .child(nav)
             .child(
                 div()
                     .ml_auto()

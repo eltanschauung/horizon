@@ -7,7 +7,8 @@ use super::*;
 use crate::glass_ui::{self as ui, white};
 use crate::picture_cache::Look;
 use gpui::RenderImage;
-use horizon_theme::glass::{fill, radius};
+use crate::classic::radius;
+use horizon_theme::glass::fill;
 use std::path::Path;
 use std::sync::Arc;
 

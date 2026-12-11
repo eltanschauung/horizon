@@ -10,20 +10,15 @@
 
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use horizon_theme::glass::{ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::ink;
 
 /// The list's entries: name and icon. The settings sections, in the mockup's order.
-const SECTIONS: [(&str, &str); 10] = [
+const SECTIONS: [(&str, &str); 4] = [
     ("General", "sliders-horizontal"),
     ("Appearance", "color-picker"),
     ("Accounts", "user"),
     ("Updates", "refresh"),
-    ("Game", "game-controller-01"),
-    ("Network", "globe-02"),
-    ("Storage", "package-01"),
-    ("Data & privacy", "view"),
-    ("AI", "ai-chat-02"),
-    ("About", "information-circle"),
 ];
 
 /// Who made the launcher's look, credited in About.
@@ -32,11 +27,16 @@ const CREDIT_URL: &str = horizon_addresses::LAUNCHER_LOOK_CREDIT;
 
 /// What the search finds in each section, in [`SECTIONS`]' order: its rows' names and words a
 /// player may look for them by. English; a query matches them and their translation.
-const INDEX: [&[&str]; 10] = [
+const INDEX: [&[&str]; SECTIONS.len()] = [
     &[
         "Language",
         "While playing",
         "Show the Horizon logo at startup",
+        "Applications menu",
+        "Native mods",
+        "Data collection",
+        "Telemetry",
+        "Crash reports",
     ],
     &[
         "Theme",
@@ -66,25 +66,6 @@ const INDEX: [&[&str]; 10] = [
         "Delete old versions automatically",
         "Check now",
         "Nightly",
-    ],
-    &[
-        "Game architecture",
-        "Arguments",
-        "Update mods automatically",
-        "Memory",
-    ],
-    &["Proxy"],
-    &["Storage", "Disk space", "Cache"],
-    &["Data collection", "Telemetry", "Crash reports"],
-    &["No AI", "Agents", "MCP"],
-    &[
-        "UI made by Xmilon",
-        "Credits",
-        "GitHub",
-        "Version",
-        "Data folder",
-        "Logs",
-        "Applications menu",
     ],
 ];
 
@@ -144,7 +125,7 @@ fn section(i: usize) -> Div {
             .child(ui::icon(icon, 18., ui::color(ui::look().accent)))
             .child(
                 ui::text(17., FontWeight::SEMIBOLD, ink::FULL)
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .child(tr(label).to_string()),
             ),
     )
@@ -202,9 +183,6 @@ fn note(s: &str) -> Option<AnyElement> {
 
 impl Launcher {
     pub(super) fn glass_settings(&mut self, b: Built, cx: &mut Context<Self>) -> Div {
-        if self.storage_report.is_none() && !self.storage_pending && self.storage_error.is_none() {
-            self.refresh_storage(None, false);
-        }
         let t = self.theme;
         let sections = ui::flat_rows(|| self.glass_settings_sections(b, cx));
         let query = self.settings_query.text().trim().to_string();
@@ -397,7 +375,7 @@ impl Launcher {
                     .pr(px(48.))
                     .child(
                         ui::text(22., FontWeight::SEMIBOLD, ink::FULL)
-                            .font_family(horizon_theme::glass::DISPLAY_FONT)
+                            .font_family(crate::classic::FONT)
                             .child(tr("Settings").to_string()),
                     ),
             )
@@ -466,20 +444,6 @@ impl Launcher {
             .p(px(24.))
             .occlude()
             .on_scroll(|_, _, cx| cx.stop_propagation())
-            // Frosted glass over the page the player was on: the blurred sky laid partly over it,
-            // so the page shows through softened, then the dimming. Performance mode keeps only
-            // the dimming, as the mockup does.
-            .when(!self.settings.performance(), |d| {
-                d.child(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .left_0()
-                        .size_full()
-                        .opacity(0.62)
-                        .child(ui::scrim_backdrop()),
-                )
-            })
             .child(
                 div()
                     .absolute()
@@ -584,7 +548,7 @@ impl Launcher {
             .items_center()
             .justify_center()
             .size(px(42.))
-            .rounded(px(11.))
+            .rounded(px(radius::CONTROL))
             .bg(white(0.08))
             .child(ui::icon("computer", 21., white(0.8)))
             .into_any_element();
@@ -663,44 +627,6 @@ impl Launcher {
                 note("Shown for a moment while the version list loads."),
                 Some(b.opening.into_any_element()),
                 &t,
-            ));
-        let network = section(5).child(self.proxy_row(n, cx));
-        let game = section(4)
-            .child(self.game_architecture_row(n, cx))
-            .child(self.game_args_row(n + 1, cx))
-            .child(self.mods_auto_update_row(cx));
-        let ai = section(8)
-            .child(self.no_ai_row(n, cx))
-            .children(self.agents_section(cx));
-        let mono = |s: String| {
-            div()
-                .font_family(theme::MONO)
-                .text_size(px(12.))
-                .child(s)
-                .into_any_element()
-        };
-        let about = section(9)
-            .child(self.credit_row(cx))
-            .child(self.version_row(&t))
-            .child(self.location_row(0, cx).mb(px(0.)))
-            .child(index_row(
-                0,
-                tr("Logs"),
-                Some(mono(format!(
-                    "{}  ·  {}",
-                    short(&backend::logs_dir()),
-                    tr("crash reports beside it")
-                ))),
-                Some(
-                    button("open-logs", "Open", Kind::Secondary, &t)
-                        .on_click(|_, _, cx| {
-                            let dir = backend::logs_dir();
-                            let _ = std::fs::create_dir_all(&dir);
-                            crate::glass_toast::open(cx, &dir);
-                        })
-                        .into_any_element(),
-                ),
-                &t,
             ))
             .when(cfg!(target_os = "linux"), |d| {
                 d.child(index_row(
@@ -714,19 +640,10 @@ impl Launcher {
                     Some(b.menu_entry.into_any_element()),
                     &t,
                 ))
-            });
-        vec![
-            launcher,
-            appearance,
-            account,
-            updates,
-            game,
-            network,
-            section(6).child(self.glass_storage(cx)),
-            section(7).child(self.collection_section(cx)),
-            ai,
-            about,
-        ]
+            })
+            .children(self.native_mods_setting(cx))
+            .child(self.collection_section(cx));
+        vec![launcher, appearance, account, updates]
     }
 
     /// About's credit: who made the launcher's look, their GitHub picture and profile.
@@ -757,7 +674,7 @@ impl Launcher {
             .items_center()
             .justify_center()
             .size(px(44.))
-            .rounded(px(11.))
+            .rounded(px(radius::CONTROL))
             .overflow_hidden()
             .border_1()
             .border_color(white(ui::edge::REST))
@@ -852,7 +769,7 @@ pub(super) fn nav_item(
         .rounded(px(radius::ROW))
         .border_1()
         .cursor_pointer()
-        .font_family(horizon_theme::glass::FONT)
+        .font_family(crate::classic::FONT)
         .text_size(px(14.))
         .active(|s| s.bg(white(0.1)));
     let d = if on {
@@ -867,7 +784,6 @@ pub(super) fn nav_item(
                     .top(px(10.))
                     .bottom(px(10.))
                     .w(px(3.))
-                    .rounded_full()
                     .bg(ui::color(soft)),
             )
     } else {
@@ -927,7 +843,7 @@ impl Launcher {
             })
             .child(ui::back_edge(radius::ROW, 0., true))
             .cursor_text()
-            .font_family(horizon_theme::glass::FONT)
+            .font_family(crate::classic::FONT)
             .text_size(px(14.))
             .child(ui::icon(
                 "search-01",

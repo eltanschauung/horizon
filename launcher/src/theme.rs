@@ -1,7 +1,5 @@
-//! The launcher's view of Horizon's design tokens (`crates/horizon-theme`, described in
-//! `docs/design-system.md`): the night look (`horizon_theme::night`, a night sky or a dawn with
-//! Horizon's violet) in Bricolage Grotesque, with Geist Mono for paths and codes (all bundled, SIL
-//! Open Font License). Screens not rebuilt yet draw the Blocks parts in the night's colours.
+//! The launcher theme and the saved appearance choices.
+use crate::classic;
 use gpui::{rgb, Hsla, WindowAppearance};
 use horizon_launcher::backend::{Appearance, Settings};
 use horizon_launcher::themes::{self, Accent};
@@ -10,12 +8,12 @@ use std::time::Duration;
 
 pub use tokens::night::{self, Night};
 pub use tokens::{Step, CAPTION, DISPLAY, HEADING, LABEL, MICRO, TITLE, UI, WORDMARK};
-pub const FONT: &str = night::FONT;
-pub const DISPLAY_FONT: &str = night::DISPLAY_FONT;
+pub const FONT: &str = classic::FONT;
+pub const DISPLAY_FONT: &str = classic::FONT;
 pub const MONO: &str = tokens::MONO;
 /// What the Blocks parts set in their pixel face (headings, navigation, buttons) until their
 /// screens are rebuilt: the night's UI family.
-pub const PIXEL: &str = night::FONT;
+pub const PIXEL: &str = classic::FONT;
 
 pub use tokens::{BLOCK_BEVEL as BEVEL, BLOCK_LIP as LIP};
 /// Shapes and controls, shared with the game's menus and the website.
@@ -220,8 +218,8 @@ impl Theme {
             self.look.plate = self.night.card;
             self.look.plate_alpha = 1.;
         } else {
-            let base = self.look.base;
-            self.look = steady_plates(self.look, base);
+            self.look.base = self.night.card;
+            self.look = steady_plates(self.look, self.night.card);
         }
         self
     }
@@ -232,7 +230,37 @@ impl Theme {
             WindowAppearance::Light | WindowAppearance::VibrantLight
         );
         let dark = pinned_dark(choice).unwrap_or(system_dark);
-        let night = if dark { night::NIGHT } else { night::DAWN };
+        let night = if dark {
+            Night {
+                page: 0x1b1b1b,
+                side: 0x242424,
+                card: 0x0a090f,
+                card_alpha: themes::HYPR_DARK.card_alpha,
+                card_hi: 0x171521,
+                card_hi_alpha: themes::HYPR_DARK.card_hi_alpha,
+                stroke: 0xc4c4c4,
+                ink: 0xf1f1f1,
+                ink_soft: 0xd0d0d0,
+                muted: 0xababab,
+                accent: 0x597490,
+                accent_hi: 0xb8cfe5,
+                ..night::NIGHT
+            }
+        } else {
+            Night {
+                page: 0xe3e3e3,
+                side: 0xe7e7e7,
+                card: 0xeeeeee,
+                card_hi: 0xc8ddf2,
+                stroke: 0x7a8a99,
+                ink: 0x333333,
+                ink_soft: 0x484848,
+                muted: 0x5b5b5b,
+                accent: 0x597490,
+                accent_hi: 0x466783,
+                ..night::DAWN
+            }
+        };
         Self::from(accent.apply(night.blocks()), night, accent).glass(accent)
     }
 

@@ -14,11 +14,7 @@ pub fn c(color: u32) -> Hsla {
 /// Text in one of the night's type steps (`night::TYPE`), at its own weight.
 pub fn text(step: Step, color: Hsla) -> Div {
     div()
-        .font_family(if step.px >= night::DISPLAY.px {
-            theme::DISPLAY_FONT
-        } else {
-            theme::FONT
-        })
+        .font_family(theme::FONT)
         .font_weight(FontWeight(step.weight as f32))
         .text_size(px(step.px))
         .line_height(px(step.line_px()))

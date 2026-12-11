@@ -21,6 +21,7 @@ mod cli;
 mod cli_tools;
 mod collection;
 mod console;
+mod classic;
 mod console_page;
 mod cull;
 mod datapacks_page;
@@ -72,7 +73,6 @@ mod multiplayer_page;
 mod native_consent;
 mod native_log_page;
 mod native_registry_consent;
-mod nav_strip;
 mod new_instance;
 mod notes_cache;
 mod owner_page;
@@ -181,7 +181,7 @@ impl Page {
         (Page::Settings, "Settings", "sliders"),
     ];
 
-    fn in_top_bar() -> impl Iterator<Item = (Page, &'static str, &'static str)> {
+    fn palette_pages() -> impl Iterator<Item = (Page, &'static str, &'static str)> {
         Self::ALL
             .into_iter()
             .filter(|(page, ..)| matches!(page, Page::Play | Page::Mods | Page::Servers))
@@ -247,8 +247,6 @@ struct Launcher {
     /// How many times the page changed, for the page transition.
     switches: usize,
     content_scroll: Scrollbar,
-    /// The top bar's page tabs, including their horizontal overflow controls.
-    nav_strip: nav_strip::NavStrip,
     /// The glass Settings page's own scroll: its sections beside their list.
     settings_pane: gpui::ScrollHandle,
     /// The glass Home's patch log scroll, for its wheel to chain to the page.
@@ -524,18 +522,13 @@ struct Launcher {
     download_seen: Option<(Instant, usize)>,
     /// The tab open under Home's hero (`home_tabs.rs`).
     home_tab: home_tabs::HomeTab,
-    /// Home's Play or folder menu, while open (glass look).
+    /// Home's Play menu, while open (glass look).
     home_menu: glass_home::HomeMenu,
-    /// Whether the pointer is over Home's folder button, which then shows its ⋯.
-    folder_hovered: bool,
     /// The list row under the pointer in Home's glass tabs (a world, a server): it shows its
     /// actions then.
     list_hover: Option<SharedString>,
     /// A Home list row's ⋯ menu, while open, and whether its Delete… was clicked once.
     list_menu: Option<(SharedString, bool)>,
-    /// The size of Home's tab strip, measured as it is laid out: the glass panel's plate cuts
-    /// its corner around it.
-    home_strip: std::rc::Rc<std::cell::Cell<Option<gpui::Size<Pixels>>>>,
     /// When the running game was first seen running, for Home's "Playing for…".
     client_since: Option<Instant>,
     /// The selected instance's mods, for Home's Mods tab (`instance_mods.rs`).

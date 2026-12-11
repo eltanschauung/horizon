@@ -615,7 +615,7 @@ impl Launcher {
                 .gap(px(12.))
                 .children(title.map(|s| {
                     div()
-                        .font_family(horizon_theme::glass::HEADING_FONT)
+                        .font_family(crate::classic::FONT)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_size(px(22.))
                         .text_color(ui::white(ink::FULL))
@@ -788,7 +788,7 @@ impl Launcher {
                     .pr(px(36.))
                     .child(
                         div()
-                            .font_family(horizon_theme::glass::DISPLAY_FONT)
+                            .font_family(crate::classic::FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(40.))
                             .line_height(px(44.))
@@ -880,7 +880,7 @@ impl Launcher {
             .min_w_0()
             .child(
                 div()
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(38.))
                     .line_height(px(42.))

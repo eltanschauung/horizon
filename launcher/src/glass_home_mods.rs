@@ -7,7 +7,8 @@ use crate::glass_ui::{self as ui, white};
 use build_mode::ModKind;
 use glass_home_lists::Listener;
 use horizon_launcher::github_mods;
-use horizon_theme::glass::{ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::ink;
 use instance_mods::ModRow;
 use servers_page::Field;
 

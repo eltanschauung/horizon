@@ -9,7 +9,8 @@ use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{ClipboardItem, ScrollHandle, SharedString};
 use horizon_launcher::native_mods;
-use horizon_theme::glass::{ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::ink;
 
 /// How much of the log the panel shows: its last lines. Copy log still copies all of it.
 const SHOWN: usize = LOG_LINES;
@@ -255,7 +256,7 @@ impl Launcher {
                     .gap(px(4.))
                     .child(
                         div()
-                            .font_family(horizon_theme::glass::DISPLAY_FONT)
+                            .font_family(crate::classic::FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(18.))
                             .text_color(white(ink::FULL))
@@ -369,7 +370,6 @@ impl Launcher {
                 .p(px(24.))
                 .occlude()
                 .on_scroll(|_, _, cx| cx.stop_propagation())
-                .child(ui::scrim_backdrop())
                 .child(
                     div()
                         .absolute()

@@ -7,7 +7,8 @@ use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{deferred, ExternalPaths};
 use horizon_launcher::worlds::World;
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::{fill, ink};
 use std::path::Path;
 use worlds_page::Action;
 

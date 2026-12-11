@@ -5,7 +5,8 @@
 //! Settings and Backups, then Sculk's banner (sponsor). Dark appearance only.
 use super::*;
 use crate::glass_ui::{self as ui, white, Tone};
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::{fill, ink};
 
 /// The right column's width (`lg:grid-cols-[minmax(0,1fr)_320px]`).
 const SIDE: f32 = 320.;
@@ -205,7 +206,7 @@ impl Launcher {
                     .rounded(px(radius::LARGE))
                     .bg(ui::color(look.accent))
                     .text_color(ui::color(look.on_accent))
-                    .font_family(horizon_theme::glass::FONT)
+                    .font_family(crate::classic::FONT)
                     .text_size(px(15.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .cursor_pointer()
@@ -256,7 +257,7 @@ impl Launcher {
                             .child(
                                 div()
                                     .truncate()
-                                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                                    .font_family(crate::classic::FONT)
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_size(px(43.5))
                                     .line_height(px(43.5))

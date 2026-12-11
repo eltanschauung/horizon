@@ -8,7 +8,8 @@ use crate::glass_ui::{self as ui, white};
 use horizon_launcher::instances::{self, Channel, Icon, Instance};
 use horizon_launcher::loaders::Kind as Loader;
 use horizon_launcher::nightly::{stable_builds, StableBuild};
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::{fill, ink};
 use new_instance::{NewKind, VersionList};
 use servers_page::Field;
 use std::sync::Arc;
@@ -142,11 +143,7 @@ pub(super) fn letter_tile(colour: Hsla, name: &str, size: f32) -> Div {
         .size(px(size))
         .rounded(px((size * 0.26).round()))
         .bg(colour)
-        .font_family(if letter >= 40. {
-            horizon_theme::glass::DISPLAY_FONT
-        } else {
-            horizon_theme::glass::HEADING_FONT
-        })
+        .font_family(crate::classic::FONT)
         .font_weight(FontWeight::SEMIBOLD)
         .text_size(px(letter))
         .line_height(px(letter))
@@ -175,7 +172,7 @@ fn icon_choice(id: impl Into<SharedString>, on: bool, t: &Theme) -> Stateful<Div
             .items_center()
             .justify_center()
             .size(px(52.))
-            .rounded(px(15.))
+            .rounded(px(radius::CONTROL))
             .cursor_pointer()
             .when(on, |d| {
                 d.bg(white(0.16))
@@ -235,7 +232,6 @@ impl Launcher {
                 .p(px(24.))
                 .occlude()
                 .on_scroll(|_, _, cx| cx.stop_propagation())
-                .child(ui::scrim_backdrop())
                 .child(
                     div()
                         .absolute()
@@ -502,7 +498,7 @@ impl Launcher {
                     .items_center()
                     .justify_center()
                     .size(px(42.))
-                    .rounded(px(11.))
+                    .rounded(px(radius::CONTROL))
                     .bg(white(fill::BUTTON))
                     .child(ui::icon("puzzle", 21., white(0.85)))
                     .into_any_element(),
@@ -537,7 +533,7 @@ impl Launcher {
                     .px(px(8.))
                     .rounded(px(radius::CONTROL))
                     .cursor_pointer()
-                    .font_family(horizon_theme::glass::FONT)
+                    .font_family(crate::classic::FONT)
                     .text_size(px(14.))
                     .text_color(white(ink::BODY))
                     .hover(|s| s.text_color(white(ink::FULL)))
@@ -585,7 +581,7 @@ impl Launcher {
                 div()
                     .mt(px(20.))
                     .truncate()
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(30.))
                     .line_height(px(32.))
@@ -673,7 +669,7 @@ impl Launcher {
                                 .items_center()
                                 .justify_center()
                                 .size(px(36.))
-                                .rounded(px(10.))
+                                .rounded(px(radius::CONTROL))
                                 .bg(white(0.07))
                                 .child(ui::icon(
                                     icon,
@@ -833,7 +829,7 @@ impl Launcher {
                     .child(
                         div()
                             .truncate()
-                            .font_family(horizon_theme::glass::DISPLAY_FONT)
+                            .font_family(crate::classic::FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(size))
                             .line_height(px(size * 1.25))
@@ -956,7 +952,7 @@ impl Launcher {
                 .px(px(20.))
                 .rounded(px(radius::ROW))
                 .cursor_pointer()
-                .font_family(horizon_theme::glass::FONT)
+                .font_family(crate::classic::FONT)
                 .text_size(px(15.))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(white(ink::BODY))
@@ -985,7 +981,7 @@ impl Launcher {
                 .bg(accent)
                 .cursor_pointer()
                 .child(ui::back_tint(radius::LARGE, lit))
-                .font_family(horizon_theme::glass::FONT)
+                .font_family(crate::classic::FONT)
                 .text_size(px(15.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(ui::color(self.look.on_accent))

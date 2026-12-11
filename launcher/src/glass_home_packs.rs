@@ -7,7 +7,8 @@ use crate::glass_ui::{self as ui, white};
 use glass_home_lists::{danger_button, danger_line, picture};
 use gpui::ExternalPaths;
 use horizon_launcher::packs::{self, Kind as PackKind, Pack};
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::{fill, ink};
 
 impl Launcher {
     /// Home's Resource packs or Shaders tab: the selected instance's packs of that `kind`.

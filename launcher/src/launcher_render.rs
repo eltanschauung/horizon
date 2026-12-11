@@ -80,7 +80,7 @@ impl Render for Launcher {
         }
         let (topbar, sidebar) = if t.glass {
             (
-                self.glass_topbar(window, cx),
+                self.glass_topbar(cx),
                 self.glass_rail(window, cx)
                     .ml(px(frame::MARGIN))
                     .mb(px(frame::MARGIN))
@@ -215,15 +215,15 @@ impl Render for Launcher {
                             .min_h_0()
                             .child(div().flex_none().w(px(frame::MARGIN + frame::RAIL)))
                             .child(div().flex().flex_col().flex_1().min_w_0().child(page))
-                            .child(
-                                div()
-                                    .absolute()
-                                    .top_0()
-                                    .bottom_0()
-                                    .left_0()
-                                    .flex()
-                                    .child(sidebar),
-                            ),
+                    )
+                    .child(
+                        div()
+                            .absolute()
+                            .top(px(frame::MARGIN))
+                            .bottom_0()
+                            .left_0()
+                            .flex()
+                            .child(sidebar),
                     )
             } else {
                 div()

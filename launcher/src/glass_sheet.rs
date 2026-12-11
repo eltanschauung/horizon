@@ -7,7 +7,8 @@ use super::*;
 use crate::glass_instance::section;
 use crate::glass_ui::{self as ui, white};
 use horizon_launcher::instances::{Channel, Icon, Instance, Kind as InstanceKind, Plays};
-use horizon_theme::glass::{ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::ink;
 use new_instance::NewKind;
 use servers_page::Field;
 
@@ -100,7 +101,7 @@ fn group(title: Option<SharedString>, rows: Div) -> Div {
             rows.flex()
                 .flex_col()
                 .p(px(2.))
-                .rounded(px(14.))
+                .rounded(px(radius::CONTROL))
                 .bg(white(0.03))
                 .border_1()
                 .border_color(white(0.1)),
@@ -295,7 +296,7 @@ impl Launcher {
                     .min_w_0()
                     .child(
                         div()
-                            .font_family(horizon_theme::glass::DISPLAY_FONT)
+                            .font_family(crate::classic::FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(20.))
                             .line_height(px(26.))
@@ -318,7 +319,6 @@ impl Launcher {
                                     .flex_none()
                                     .px(px(8.))
                                     .py(px(1.))
-                                    .rounded_full()
                                     .bg(white(0.07))
                                     .border_1()
                                     .border_color(white(0.12))
@@ -403,7 +403,7 @@ impl Launcher {
                     .gap(px(3.))
                     .child(
                         div()
-                            .font_family(horizon_theme::glass::DISPLAY_FONT)
+                            .font_family(crate::classic::FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(19.))
                             .line_height(px(23.))
@@ -589,17 +589,6 @@ impl Launcher {
                 .p(px(24.))
                 .occlude()
                 .on_scroll(|_, _, cx| cx.stop_propagation())
-                .when(!self.settings.performance(), |d| {
-                    d.child(
-                        div()
-                            .absolute()
-                            .top_0()
-                            .left_0()
-                            .size_full()
-                            .opacity(0.62)
-                            .child(ui::scrim_backdrop()),
-                    )
-                })
                 .child(
                     div()
                         .absolute()
@@ -658,7 +647,7 @@ impl Launcher {
                             .gap(px(6.))
                             .child(
                                 div()
-                                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                                    .font_family(crate::classic::FONT)
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_size(px(18.))
                                     .text_color(white(ink::FULL))
@@ -847,7 +836,7 @@ impl Launcher {
                 .flex_col()
                 .mt(px(4.))
                 .p(px(14.))
-                .rounded(px(12.))
+                .rounded(px(radius::CONTROL))
                 .border_1()
                 .border_color(danger.opacity(0.3))
                 .bg(danger.opacity(0.05))

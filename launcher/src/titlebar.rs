@@ -21,9 +21,29 @@ pub fn draws_brand(window: &Window) -> bool {
     }
 }
 
+const TITLE: &str = "Whalecraft Launcher";
+
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+fn launcher_icon() -> gpui::Img {
+    use gpui::{px, ObjectFit, Styled, StyledImage};
+    use std::sync::{Arc, LazyLock};
+
+    static ICON: LazyLock<Arc<gpui::Image>> = LazyLock::new(|| {
+        Arc::new(gpui::Image::from_bytes(
+            gpui::ImageFormat::Png,
+            include_bytes!("../../packaging/icons/hicolor/32x32/apps/horizon.png").to_vec(),
+        ))
+    });
+
+    gpui::img(Arc::clone(&ICON))
+        .size(px(16.))
+        .flex_none()
+        .object_fit(ObjectFit::Contain)
+}
+
 pub fn options() -> TitlebarOptions {
     TitlebarOptions {
-        title: Some("Horizon Launcher".into()),
+        title: Some(TITLE.into()),
         // macOS and Windows place the GPUI content under the native title bar. Linux uses
         // client-side decorations below, so its title bar is transparent by construction.
         appears_transparent: cfg!(any(target_os = "macos", target_os = "windows")),
@@ -65,7 +85,7 @@ pub fn render(_theme: &Theme, _window: &Window) -> Option<Div> {
 #[cfg(target_os = "linux")]
 pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
     use crate::glass::{self, Kind};
-    use crate::{blocks, mark};
+    use crate::blocks;
     use gpui::{div, prelude::*, px, Decorations, FontWeight, MouseButton};
 
     if matches!(window.window_decorations(), Decorations::Server) {
@@ -82,10 +102,10 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
         .gap(px(8.))
         .px(px(12.))
         .on_mouse_down(MouseButton::Left, |_, window, _| window.start_window_move())
-        .child(mark(16., theme))
+        .child(launcher_icon())
         .child(
             blocks::pixel(13., FontWeight::MEDIUM)
-                .child(horizon_launcher::i18n::tr("Horizon Launcher")),
+                .child(TITLE),
         );
 
     let mut bar = div()
@@ -325,7 +345,7 @@ mod windows {
     use super::*;
     use crate::glass::{self, Kind};
     use crate::glass_ui::{color, hover_edge, white};
-    use crate::{blocks, mark};
+    use crate::blocks;
     use gpui::{div, prelude::*, px, FontWeight, Hsla, SharedString, Stateful, WindowControlArea};
 
     const HEIGHT: f32 = 32.;
@@ -461,10 +481,10 @@ mod windows {
             .gap(px(8.))
             .px(px(12.))
             .window_control_area(WindowControlArea::Drag)
-            .child(mark(16., theme))
+            .child(launcher_icon())
             .child(
                 blocks::pixel(13., FontWeight::MEDIUM)
-                    .child(horizon_launcher::i18n::tr("Horizon Launcher")),
+                    .child(TITLE),
             );
         Some(
             div()

@@ -4,7 +4,8 @@
 //! so a choice made here is the same one Settings shows later.
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use horizon_theme::glass::{ink, radius};
+use crate::classic::radius;
+use horizon_theme::glass::ink;
 
 impl Launcher {
     /// Whether the welcome covers the window: a first run (the data question not answered yet),
@@ -77,7 +78,7 @@ impl Launcher {
             .pb(px(14.))
             .child(
                 div()
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(28.))
                     .line_height(px(34.))
@@ -204,18 +205,6 @@ impl Launcher {
             .p(px(24.))
             .occlude()
             .on_scroll(|_, _, cx| cx.stop_propagation())
-            // The same frosted dimming as the Settings dialog's.
-            .when(!self.settings.performance(), |d| {
-                d.child(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .left_0()
-                        .size_full()
-                        .opacity(0.62)
-                        .child(ui::scrim_backdrop()),
-                )
-            })
             .child(
                 div()
                     .absolute()

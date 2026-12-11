@@ -4,7 +4,8 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::deferred;
-use horizon_theme::glass::{fill, ink, radius};
+use crate::classic::{self, radius};
+use horizon_theme::glass::{fill, ink};
 use std::time::Instant;
 
 /// Play, the version and the big icons are this tall (`h-14`).
@@ -16,7 +17,7 @@ pub(super) const WIDE: f32 = 1280.;
 /// The window width from which pages put their head and cards side by side (Overview, Mods,
 /// Versions, Settings' About); under it they stack, and Home's tabs drop their icons.
 pub(super) const SIDE_BY_SIDE: f32 = 1200.;
-/// Under this window width the top bar's tabs tighten and Settings' sections go above the page.
+/// Under this window width Settings' sections go above the page.
 pub(super) const COMPACT: f32 = 1180.;
 
 /// The Version menu's state (Home's picker).
@@ -32,7 +33,6 @@ pub(super) enum HomeMenu {
     #[default]
     None,
     Play,
-    Folder,
 }
 
 impl Launcher {
@@ -51,58 +51,13 @@ impl Launcher {
             (None, Some(_)) => self.client_since = None,
             _ => {}
         }
-        let wide = self.window_width >= WIDE;
-        let mods = ui::big_icon("home-mods", "puzzle", &self.theme)
-            .tooltip(ui::tip(tr("Mods in this instance")))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.home_tab = home_tabs::HomeTab::Mods;
-                cx.notify();
-            }));
-        // Instance settings: the sheet down the right side.
-        let settings = |this: &mut Self, cx: &mut Context<Self>| {
-            let instance = this.selected_instance().cloned()?;
-            // Memory is set only for Java instances.
-            let tip = match instance.java {
-                Some(_) => "Edit this instance: its name, version, memory and more",
-                None => "Edit this instance: its name, icon, version and more",
-            };
-            Some(
-                ui::big_icon("home-settings", "pencil-edit-02", &this.theme)
-                    .tooltip(ui::tip(tr(tip)))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.open_instance_sheet(instance.clone(), glass_sheet::SheetTab::General);
-                        cx.notify();
-                    })),
-            )
-        };
-        let actions = if wide {
-            div()
-                .mt(px(32.))
-                .flex()
-                // One line, unlike the mockup's `flex-wrap`: at 1280 px the folder's ⋯ would wrap the
-                // row away from under the pointer, which hides it again.
-                .items_center()
-                .gap(px(10.))
-                .child(self.play_group(tag, prepared || java.is_some(), cx))
-                .children(Some(mods))
-                .children(self.folder_group(java.is_none(), cx))
-                .children(settings(self, cx))
-        } else {
-            div()
-                .mt(px(32.))
-                .flex()
-                .flex_col()
-                .gap(px(12.))
-                .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap(px(10.))
-                        .child(self.play_group(tag, prepared || java.is_some(), cx))
-                        .children(self.folder_group(java.is_none(), cx))
-                        .children(settings(self, cx)),
-                )
-        };
+        let actions = div()
+            .mt(px(32.))
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .child(self.play_group(tag, prepared || java.is_some(), cx))
+            .children(self.folder_button());
         div()
             .flex()
             .flex_col()
@@ -143,7 +98,7 @@ impl Launcher {
             &self.rooms,
             "home-title",
             &instance.name,
-            horizon_theme::glass::DISPLAY_FONT,
+            crate::classic::FONT,
             44.,
             FontWeight::SEMIBOLD,
         );
@@ -172,7 +127,7 @@ impl Launcher {
                     .relative()
                     .min_w_0()
                     .truncate()
-                    .font_family(horizon_theme::glass::DISPLAY_FONT)
+                    .font_family(crate::classic::FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(44.))
                     .line_height(px(48.))
@@ -403,13 +358,14 @@ impl Launcher {
                 _ => None,
             };
         let open = self.home_menu == HomeMenu::Play;
-        // What is drawn on the accent takes its own ink (white on the default violet), in the
-        // light look too, where `white` is the page's dark ink; Stop sits on a quiet fill.
+        // Stop sits on a quiet fill, progress on the accent and Play on a silver button.
         let on_accent = ui::color(self.look.on_accent);
-        let glyph = if running && busy.is_none() {
+        let glyph = if busy.is_some() {
+            on_accent
+        } else if running {
             white(ink::FULL)
         } else {
-            on_accent
+            ui::color(classic::BUTTON_INK)
         };
         let more = div()
             .id("play-more")
@@ -471,6 +427,8 @@ impl Launcher {
             more
         };
         let base = div()
+            .id("play-group")
+            .group("play-glyph")
             .relative()
             .flex()
             .items_center()
@@ -497,7 +455,7 @@ impl Launcher {
                 .pl(px(20.))
                 .pr(px(52.))
                 .whitespace_nowrap()
-                .font_family(horizon_theme::glass::FONT)
+                .font_family(crate::classic::FONT)
                 .text_size(px(18.))
                 .font_weight(FontWeight::SEMIBOLD)
                 // The glyph leans into the press while the pointer is on Play.
@@ -531,7 +489,7 @@ impl Launcher {
                         .pr(px(48.))
                         .whitespace_nowrap()
                         .text_color(on_accent)
-                        .font_family(horizon_theme::glass::FONT)
+                        .font_family(crate::classic::FONT)
                         .text_size(px(16.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(match progress {
@@ -633,75 +591,9 @@ impl Launcher {
                     }
                     (None, PlayPress::Nothing) => main.opacity(0.5).cursor_default(),
                 };
-                // The gradient's far end leans away from the label's ink (deeper under white
-                // ink, lighter under dark ink), so the label and the menu dots on that end
-                // keep their contrast across the whole button.
-                let (accent_hex, ink) = (self.look.accent, self.look.on_accent);
-                let far = if horizon_theme::contrast(ink, 0x000000)
-                    > horizon_theme::contrast(ink, 0xffffff)
-                {
-                    horizon_theme::glass::mix_oklab(accent_hex, 0x000000, 0.75)
-                } else {
-                    ui::accent2()
-                };
-                base.bg(ui::grad(135., accent, ui::color(far)))
-                    .border_color(white(0.16))
-                    .shadow(ui::glows(vec![
-                        // The site's primary: a light line along the top edge, a glow under it.
-                        gpui::BoxShadow {
-                            color: white(0.22),
-                            offset: gpui::point(px(0.), px(1.)),
-                            blur_radius: px(0.),
-                            spread_radius: px(0.),
-                            inset: true,
-                        },
-                        gpui::BoxShadow {
-                            color: accent.opacity(0.7),
-                            offset: gpui::point(px(0.), px(6.)),
-                            blur_radius: px(22.),
-                            spread_radius: px(-8.),
-                            inset: false,
-                        },
-                    ]))
-                    .text_color(on_accent)
-                    .child(main)
-                    .child(ui::sheen(&SharedString::from("play")))
+                ui::raised(base).child(main)
             }
         };
-        // Ready to play: the accent's glow comes up under the pointer, a press dims it.
-        let primary = !running && busy_none;
-        let soft = ui::color(self.look.accent_soft);
-        let group = group
-            .id("play-group")
-            .group("play-glyph")
-            .when(primary, |d| {
-                d.hover(move |s| {
-                    s.border_color(white(0.34)).shadow(ui::glows(vec![
-                        gpui::BoxShadow {
-                            color: white(0.28),
-                            offset: gpui::point(px(0.), px(1.)),
-                            blur_radius: px(0.),
-                            spread_radius: px(0.),
-                            inset: true,
-                        },
-                        gpui::BoxShadow {
-                            color: accent.opacity(0.95),
-                            offset: gpui::point(px(0.), px(12.)),
-                            blur_radius: px(34.),
-                            spread_radius: px(-8.),
-                            inset: false,
-                        },
-                        gpui::BoxShadow {
-                            color: soft.opacity(0.5),
-                            offset: gpui::point(px(0.), px(0.)),
-                            blur_radius: px(0.),
-                            spread_radius: px(1.),
-                            inset: false,
-                        },
-                    ]))
-                })
-                .active(|s| s.opacity(0.92).shadow(Vec::new()))
-            });
         let mut wrap = div().relative().child(keyboard(group, &t).child(more));
         if open {
             let locked = running || !busy_none;
@@ -836,202 +728,36 @@ impl Launcher {
         )
     }
 
-    /// The folder button and its ⋯ (`FolderGroup`), which shows under the pointer or while its
-    /// menu is open: the instance's folder, its screenshots, and (Horizon) the Minecraft folder.
-    fn folder_group(&self, horizon: bool, cx: &mut Context<Self>) -> Option<Div> {
-        let t = self.theme;
-        let instance = self.selected_instance()?;
-        let home = instance.home.clone();
-        let open = self.home_menu == HomeMenu::Folder;
-        let opener = home.clone();
-        let more = div()
-            .id("folder-more")
-            .relative()
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .h(px(40.))
-            .w(px(36.))
-            .mr(px(8.))
-            .rounded(px(radius::CONTROL))
-            .cursor_pointer()
-            .when(open, |d| {
-                d.w(px(36.))
-                    .mr(px(8.))
-                    .opacity(1.)
-                    .bg(white(fill::SELECTED))
-            })
-            .group_hover("folder-group", |s| s.w(px(36.)).mr(px(8.)).opacity(1.))
-            .when(!open, |d| {
-                d.child(ui::back_tint(radius::CONTROL, white(fill::SELECTED)))
-            })
-            .child(ui::icon("more-horizontal", 20., white(ink::STRONG)).relative())
-            .on_click(cx.listener(|this, event: &ClickEvent, _, cx| {
-                if !this.closed_by_this_press(event) {
-                    this.home_menu = match this.home_menu {
-                        HomeMenu::Folder => HomeMenu::None,
-                        _ => HomeMenu::Folder,
-                    };
-                }
-                cx.notify();
-            }));
-        let group = div()
-            .id("folder-group")
-            .relative()
-            .flex()
-            .items_center()
-            .h(px(TALL))
-            .rounded(px(radius::LARGE))
-            .bg(white(fill::BUTTON))
-            .border_1()
-            .border_color(white(if open {
-                ui::edge::STRONG
-            } else {
-                ui::edge::REST
+    fn folder_button(&self) -> Option<Stateful<Div>> {
+        let home = self.selected_instance()?.home.clone();
+        Some(ui::big_icon("home-folder", "folder-01", &self.theme)
+            .tooltip(ui::tip(tr("Open this instance's folder")))
+            .on_click(move |_, _, cx| {
+                let _ = std::fs::create_dir_all(&home);
+                crate::glass_toast::open(cx, &home);
             }))
-            .child(ui::back_edge(radius::LARGE, 0.05, true))
-            .child(
-                div()
-                    .id("home-folder")
-                    .relative()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .size(px(TALL - 2.))
-                    .cursor_pointer()
-                    .active(|s| s.bg(white(0.1)))
-                    .child(ui::icon("folder-01", 21., white(ink::STRONG)))
-                    .tooltip(ui::tip(tr("Open this instance's folder")))
-                    .on_click(move |_, _, cx| {
-                        let _ = std::fs::create_dir_all(&opener);
-                        crate::glass_toast::open(cx, &opener);
-                    }),
-            )
-            .when(open || self.folder_hovered, |d| d.child(more))
-            .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
-                this.folder_hovered = *hovered;
-                cx.notify();
-            }));
-        let mut wrap = div().relative().child(keyboard(group, &t));
-        if open {
-            let shots = home.join("screenshots");
-            let count = std::fs::read_dir(&shots).map_or(0, |d| d.count());
-            let mut items = vec![
-                (
-                    "folder-instance",
-                    tr("Open the instance folder"),
-                    short(&home),
-                    Some(home.clone()),
-                ),
-                (
-                    "folder-shots",
-                    tr("Open the screenshots folder"),
-                    if count == 1 {
-                        tr("1 screenshot").into()
-                    } else {
-                        trf("{count} screenshots", &[("count", &count.to_string())])
-                    },
-                    Some(shots),
-                ),
-            ];
-            if horizon {
-                items.push((
-                    "folder-minecraft",
-                    tr("Choose the Minecraft folder"),
-                    self.settings
-                        .minecraft_dir
-                        .as_deref()
-                        .map_or_else(|| tr("Not found").into(), short),
-                    None,
-                ));
-            }
-            let mut menu = ui::popover(290.)
-                .id("folder-menu")
-                .occlude()
-                .on_mouse_down_out(cx.listener(|this, event: &MouseDownEvent, _, cx| {
-                    this.home_menu = HomeMenu::None;
-                    this.menu_closed_at = Some(event.position);
-                    cx.notify();
-                }));
-            for (key, label, note, path) in items {
-                menu = menu.child(ui::menu_item(key, label.into(), note, false, &t).on_click(
-                    cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.home_menu = HomeMenu::None;
-                        match &path {
-                            Some(p) => {
-                                let _ = std::fs::create_dir_all(p);
-                                crate::glass_toast::open(cx, p);
-                            }
-                            None => this.choose_folder(cx),
-                        }
-                        cx.notify();
-                    }),
-                ));
-            }
-            let edit = instance.clone();
-            let note = trf("Edit {name}", &[("name", &instance.name)]);
-            menu = menu.child(
-                ui::menu_item(
-                    "folder-edit-instance",
-                    tr("Edit instance").into(),
-                    note,
-                    false,
-                    &t,
-                )
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.home_menu = HomeMenu::None;
-                    this.open_instance_sheet(edit.clone(), glass_sheet::SheetTab::General);
-                    cx.notify();
-                })),
-            );
-            wrap = wrap.child(
-                deferred(div().absolute().top(px(TALL + 8.)).left_0().child(menu)).with_priority(1),
-            );
-        }
-        Some(wrap)
     }
-
 }
 
-/// One of the two buttons at the hero title's right: 40 px glass with an 18 px icon and its
-/// label, the icons in one stroke and ink so the pair reads as one.
+/// A version or release-notes button at the right of the hero title.
 fn hero_button(id: &'static str, icon: &'static str, label: SharedString) -> Stateful<Div> {
-    let id = SharedString::from(id);
-    let group = SharedString::from(format!("{id}-group"));
-    track_hover(
-        div()
-            .id(id.clone())
-            .group(group.clone())
-            .relative()
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(px(8.))
-            .h(px(40.))
-            .pl(px(14.))
-            .pr(px(16.))
-            .rounded(px(radius::CONTROL))
-            .bg(white(fill::BUTTON))
-            .border_1()
-            .border_color(white(ui::edge::REST))
-            .cursor_pointer()
-            .font_family(horizon_theme::glass::FONT)
-            .text_size(px(14.))
-            .line_height(px(20.))
-            .font_weight(FontWeight::MEDIUM)
-            .text_color(white(ink::BODY))
-            .hover(|s| s.text_color(white(ink::FULL)))
-            .active(|s| s.bg(white(0.18)))
-            .child(ui::hover_edge(&id, radius::CONTROL, 0.06, true))
-            .child(
-                ui::icon(icon, 18., white(ink::STRONG))
-                    .group_hover(group, |s| s.text_color(white(ink::FULL)))
-                    .relative(),
-            )
-            .child(div().relative().child(label)),
-        id,
-    )
+    ui::raised(div()
+        .id(id)
+        .relative()
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(px(8.))
+        .h(px(40.))
+        .pl(px(14.))
+        .pr(px(16.))
+        .cursor_pointer()
+        .font_family(classic::FONT)
+        .text_size(px(14.))
+        .line_height(px(20.))
+        .font_weight(FontWeight::MEDIUM)
+        .child(ui::icon(icon, 18., ui::color(classic::BUTTON_INK)))
+        .child(label))
 }
 
 /// How long an instance was played, as the mockup writes it: "41 hours", "1 hour", "25 min".

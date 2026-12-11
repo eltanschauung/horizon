@@ -431,7 +431,11 @@ impl Launcher {
                         .children(java.is_none().then(|| self.home_card(&tag)).flatten()),
                 )
         };
-        let mut page = div().flex().flex_col().gap(px(28.)).child(banner);
+        let mut page = div()
+            .flex()
+            .flex_col()
+            .gap(px(if t.glass { 24. } else { 28. }))
+            .child(banner);
         if let Some(e) = self.prepare_error.clone() {
             page = page.child(notice(e, &t));
         }
@@ -453,8 +457,8 @@ impl Launcher {
             page = page.child(self.crash_notice(crash, cx));
         }
         page = if t.glass {
-            // What Play still needs (and an open export or launch panel), above the tabs.
-            page.child(rows).child(self.glass_home_tabs(cx))
+            page.children(java.is_some().then_some(rows))
+                .child(self.glass_home_tabs(cx))
         } else {
             page.child(self.home_tabs(rows, cx))
         };
