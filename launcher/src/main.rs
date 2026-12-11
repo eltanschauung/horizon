@@ -522,6 +522,7 @@ struct Launcher {
     download_seen: Option<(Instant, usize)>,
     /// The tab open under Home's hero (`home_tabs.rs`).
     home_tab: home_tabs::HomeTab,
+    changelog_open: bool,
     /// Home's Play menu, while open (glass look).
     home_menu: glass_home::HomeMenu,
     /// The list row under the pointer in Home's glass tabs (a world, a server): it shows its

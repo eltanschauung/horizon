@@ -1,10 +1,10 @@
 //! The selected instance's tabs under Home's hero (docs/design-system.md, "Night"; plan R0, screen
-//! 5): Changelog and the instance's other views, one at a time under the hero.
+//! 5): News and the instance's other views, one at a time under the hero.
 use super::*;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum HomeTab {
-    Changelog,
+    News,
     #[default]
     Overview,
     Mods,
@@ -20,7 +20,7 @@ pub(super) enum HomeTab {
 impl HomeTab {
     pub(super) fn label(self) -> &'static str {
         tr(match self {
-            Self::Changelog => "Changelog",
+            Self::News => "News",
             Self::Overview => "Overview",
             Self::Mods => "Mods",
             Self::Worlds => "Worlds",
@@ -32,11 +32,11 @@ impl HomeTab {
         })
     }
 
-    /// `HORIZON_LAUNCHER_PAGE=changelog` (or `worlds`, `instance-mods`, `multiplayer`, `packs`, `screenshots`,
+    /// `HORIZON_LAUNCHER_PAGE=news` (or `worlds`, `instance-mods`, `multiplayer`, `packs`, `screenshots`,
     /// `console`) opens Home on that tab, for screenshots.
     pub(super) fn from_env() -> Self {
         match std::env::var("HORIZON_LAUNCHER_PAGE").as_deref() {
-            Ok("changelog") => HomeTab::Changelog,
+            Ok("news" | "changelog") => HomeTab::News,
             Ok("instance-mods") => HomeTab::Mods,
             Ok(page) if page.starts_with("mod-") => HomeTab::Mods,
             Ok("worlds") => HomeTab::Worlds,
@@ -58,7 +58,7 @@ impl Launcher {
         &mut self,
         cx: &mut Context<Self>,
     ) -> Vec<(HomeTab, Option<usize>)> {
-        let mut tabs = vec![(HomeTab::Changelog, None), (HomeTab::Overview, None)];
+        let mut tabs = vec![(HomeTab::News, None), (HomeTab::Overview, None)];
         if self.selected_instance().is_none() {
             return tabs;
         }
@@ -110,7 +110,7 @@ impl Launcher {
             }));
         // The open tab's own buttons sit at the strip's end, as a list's header would.
         let (actions, body) = match open {
-            HomeTab::Changelog => (None, Some(changelog())),
+            HomeTab::News => (None, Some(self.news(cx))),
             HomeTab::Overview => (None, Some(overview.into_any_element())),
             HomeTab::Mods => {
                 let (actions, body) = split(self.instance_mods_tab(cx));
@@ -147,7 +147,39 @@ fn split(tab: (Div, impl IntoElement)) -> (Option<Div>, AnyElement) {
     (Some(tab.0), tab.1.into_any_element())
 }
 
-pub(super) fn changelog() -> AnyElement {
+impl Launcher {
+    pub(super) fn news(&self, cx: &mut Context<Self>) -> AnyElement {
+        let label = if self.changelog_open {
+            "Hide Changelog"
+        } else {
+            "Show Changelog"
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(14.))
+            .px(px(8.))
+            .text_size(px(15.))
+            .child(
+                div()
+                    .text_size(px(26.))
+                    .font_weight(FontWeight::BOLD)
+                    .child("Whalecraft News"),
+            )
+            .child("Welcome to Whalecraft! This project is still alive. Current status: working on website, streamlining launcher, migrating from a Horizon fork to using upstream. Stay tuned for server revival after sufficient gameplay additions are complete.")
+            .child(div().flex().child(
+                button("toggle-changelog", label, Kind::Secondary, &self.theme)
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.changelog_open = !this.changelog_open;
+                        cx.notify();
+                    })),
+            ))
+            .children(self.changelog_open.then(changelog))
+            .into_any_element()
+    }
+}
+
+fn changelog() -> Div {
     let changes = [
         "Reworked launcher appearance to match Minecraft's old launcher",
         "Removed unused launcher functions and menus for streamlining",
@@ -156,20 +188,11 @@ pub(super) fn changelog() -> AnyElement {
         .flex()
         .flex_col()
         .gap(px(6.))
-        .px(px(8.))
-        .text_size(px(15.))
-        .child(
-            div()
-                .text_size(px(26.))
-                .font_weight(FontWeight::BOLD)
-                .mb(px(8.))
-                .child("Whalecraft News"),
-        )
         .child(
             div()
                 .text_size(px(18.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child("11/12/2026"),
+                .child("11/12/2026 - Horizon - 038ec8c347"),
         )
         .children(changes.into_iter().map(|change| {
             div()
@@ -179,5 +202,4 @@ pub(super) fn changelog() -> AnyElement {
                 .child("•")
                 .child(div().flex_1().min_w_0().child(change))
         }))
-        .into_any_element()
 }

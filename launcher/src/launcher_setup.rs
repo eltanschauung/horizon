@@ -247,6 +247,7 @@ impl Launcher {
             prepare_tag: None,
             download_seen: None,
             home_tab: home_tabs::HomeTab::from_env(),
+            changelog_open: false,
             home_menu: Default::default(),
             list_hover: None,
             list_menu: None,

@@ -1,4 +1,4 @@
-//! Home's glass tabbed panel holds the changelog and per-instance content.
+//! Home's glass tabbed panel holds the news and per-instance content.
 //! Release notes live on Versions; Home does not render an Overview tab.
 use super::*;
 use crate::glass_ui::{self as ui, white};
@@ -22,7 +22,7 @@ impl Launcher {
             .iter()
             .map(|(tab, _)| *tab)
             .find(|tab| *tab == self.home_tab)
-            .unwrap_or(HomeTab::Changelog);
+            .unwrap_or(HomeTab::News);
         // Icons beside the names only where every tab still has the room for both.
         let icons = self.window_width >= crate::glass_home::SIDE_BY_SIDE + 160.;
         let active = tabs.iter().position(|(tab, _)| *tab == open).unwrap_or(0);
@@ -30,7 +30,7 @@ impl Launcher {
             .into_iter()
             .map(|(tab, count)| {
                 let icon = match tab {
-                    HomeTab::Changelog => "book",
+                    HomeTab::News => "book",
                     HomeTab::Overview => "dashboard-square-01",
                     HomeTab::Mods => "puzzle",
                     HomeTab::Packs => "image-01",
@@ -86,7 +86,7 @@ impl Launcher {
             // The glass look has no Overview: its pieces live in their own tabs, Versions has the
             // patch notes, and what Play needs sits above the tabs.
             HomeTab::Overview => None,
-            HomeTab::Changelog => Some(home_tabs::changelog()),
+            HomeTab::News => Some(self.news(cx)),
             HomeTab::Mods => Some(self.glass_instance_mods(cx).into_any_element()),
             HomeTab::Worlds => self.glass_worlds(cx).map(IntoElement::into_any_element),
             HomeTab::Multiplayer => self
