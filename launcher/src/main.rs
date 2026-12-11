@@ -3,7 +3,7 @@
 
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
-use horizon_launcher_scenery::{art, glass, rain, scene, sky};
+use horizon_launcher_scenery::{art, glass, sky};
 mod blocks_chrome;
 mod blocks_play;
 mod blocks_settings;
@@ -606,17 +606,7 @@ struct Launcher {
     shortcuts: shortcut_page::Shortcuts,
     /// The player's servers, for the sidebar until the Servers page has read them.
     side_servers: Vec<horizon_launcher::servers::Entry>,
-    /// The pixel art made for this window (`art.rs`), and pictures downloaded by URL.
-    sky: gpui::Entity<sky::SkyView>,
-    /// The pixel sunset of the new design (dark appearance): its own view, so a frame of it
-    /// alone redraws nothing else.
-    scene: gpui::Entity<scene::Scene>,
-    /// Hypr Neon's rain over its black night (`rain.rs`).
-    rain: gpui::Entity<rain::Rain>,
-    /// What is behind the launcher, drawn as its sibling (`window_root.rs`).
-    backdrop: gpui::Entity<window_root::Backdrop>,
-    /// What the views behind the launcher were last handed.
-    pushed: Option<launcher_render::Pushed>,
+    dirt_frost: window_root::DirtFrost,
     /// The window's scale, as of its last frame, for art drawn outside `render`'s reach.
     scale: f32,
 }

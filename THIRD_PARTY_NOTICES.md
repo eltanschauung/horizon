@@ -464,3 +464,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 The fork’s launcher and game icons are AI-generated recreations of official artwork.
+
+The fork's tiled dirt backdrop follows the rendering behavior used by
+[OLauncher](https://github.com/olauncher/olauncher). The fork supplies its own
+`launcher/assets/dirt_repeat.png` texture.

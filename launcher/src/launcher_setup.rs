@@ -76,11 +76,6 @@ impl Launcher {
         // Pin the window's chrome (macOS title bar) to the choice before the theme reads
         // `window.appearance()`, so both draw the same look.
         titlebar::apply_appearance(window, settings.appearance);
-        let scene = cx.new(|_| scene::Scene::new());
-        let sky = cx.new(|cx| sky::SkyView::new(window, cx));
-        let rain = cx.new(|_| rain::Rain::new());
-        let backdrop =
-            cx.new(|_| window_root::Backdrop::new(scene.clone(), sky.clone(), rain.clone()));
         let mut this = Self {
             theme: crate::theme::from_settings(&settings, window.appearance()),
             page: Page::from_env(),
@@ -303,11 +298,7 @@ impl Launcher {
             aside: while_playing::Aside::new(window.window_handle()),
             shortcuts: Default::default(),
             side_servers: horizon_launcher::servers::list(),
-            sky,
-            scene,
-            rain,
-            backdrop,
-            pushed: None,
+            dirt_frost: Default::default(),
             scale: window.scale_factor(),
         };
         if this.location_error.is_some() || this.location_note.is_some() {

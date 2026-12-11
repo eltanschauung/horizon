@@ -118,7 +118,7 @@ pub const OLD_SCHOOL_NIGHT: Night = Night {
 pub const FIRST_LIGHT: Theme = Theme {
     id: "first_light",
     name: "Old School",
-    description: "The launcher's first sky",
+    description: "Retro indigo",
     sky: OLD_SCHOOL_NIGHT.sky,
     accent: ThemeAccent::Hue(246.),
     palette: Some(&OLD_SCHOOL_NIGHT),
@@ -212,7 +212,7 @@ pub const HYPR_DARK: Night = Night {
 pub const SUNRISE: Theme = Theme {
     id: "sunrise",
     name: "Sunrise",
-    description: "A warm dawn",
+    description: "Plum and warm rose",
     sky: SUNRISE_DARK.sky,
     accent: ThemeAccent::Colour(0xc2366f),
     palette: Some(&SUNRISE_DARK),
@@ -269,7 +269,7 @@ pub const OCEAN_DARK: Night = Night {
 pub const DEEP_OCEAN: Theme = Theme {
     id: "deep_ocean",
     name: "Deep Ocean",
-    description: "Light through deep water",
+    description: "Deep blue and cyan",
     sky: OCEAN_DARK.sky,
     accent: ThemeAccent::Colour(0x2cc4d6),
     palette: Some(&OCEAN_DARK),
@@ -315,7 +315,7 @@ pub const AUTUMN_DARK: Night = Night {
 pub const AUTUMN_FOREST: Theme = Theme {
     id: "autumn_forest",
     name: "Autumn Forest",
-    description: "Falling leaves at dusk",
+    description: "Warm brown and amber",
     sky: AUTUMN_DARK.sky,
     accent: ThemeAccent::Colour(0xe0782a),
     palette: Some(&AUTUMN_DARK),
@@ -361,7 +361,7 @@ pub const CHERRY_DARK: Night = Night {
 pub const CHERRY_BLOSSOM: Theme = Theme {
     id: "cherry_blossom",
     name: "Cherry Blossom",
-    description: "Petals on a pink evening",
+    description: "Soft pink accents",
     sky: CHERRY_DARK.sky,
     accent: ThemeAccent::Colour(0xf59ac0),
     palette: Some(&CHERRY_DARK),
@@ -407,7 +407,7 @@ pub const AURORA_DARK: Night = Night {
 pub const MIDNIGHT_AURORA: Theme = Theme {
     id: "midnight_aurora",
     name: "Midnight Aurora",
-    description: "Northern lights",
+    description: "Midnight blue and teal",
     sky: AURORA_DARK.sky,
     accent: ThemeAccent::Colour(0x4fe0a0),
     palette: Some(&AURORA_DARK),
@@ -456,7 +456,7 @@ pub const OVERWORLD_DARK: Night = Night {
 pub const OVERWORLD: Theme = Theme {
     id: "overworld",
     name: "Overworld",
-    description: "Blocky hills under square clouds",
+    description: "Forest greens",
     sky: OVERWORLD_DARK.sky,
     accent: ThemeAccent::Colour(0x5fae3c),
     palette: Some(&OVERWORLD_DARK),
@@ -505,7 +505,7 @@ pub const TAIGA_NIGHT: Night = Night {
 pub const TAIGA: Theme = Theme {
     id: "taiga",
     name: "Taiga",
-    description: "Snow on the spruce woods",
+    description: "Cool spruce and blue",
     sky: TAIGA_NIGHT.sky,
     accent: ThemeAccent::Colour(0x2b7690),
     palette: Some(&TAIGA_NIGHT),
@@ -513,7 +513,7 @@ pub const TAIGA: Theme = Theme {
 };
 
 /// Horizon's own theme's line in Settings.
-pub const HORIZON_DESCRIPTION: &str = "The pixel sunset";
+pub const HORIZON_DESCRIPTION: &str = "Violet accents";
 
 /// The launcher themes past Horizon's own sky: the featured families first, then the older ones.
 pub const THEMES: [Theme; 10] = [

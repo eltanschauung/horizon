@@ -132,7 +132,7 @@ impl Pieces {
     /// scene's.
     fn source(&self) -> Option<&Backdrop> {
         if self.look.own_sky {
-            self.sky.as_ref().map(|(_, b)| b)
+            self.sky.as_ref().map(|(_, b)| b).or(self.backdrop.as_ref())
         } else {
             self.backdrop.as_ref()
         }
