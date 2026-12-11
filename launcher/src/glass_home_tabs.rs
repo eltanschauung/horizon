@@ -1,4 +1,4 @@
-//! Home's glass tabbed panel holds per-instance content and logs.
+//! Home's glass tabbed panel holds the changelog and per-instance content.
 //! Release notes live on Versions; Home does not render an Overview tab.
 use super::*;
 use crate::glass_ui::{self as ui, white};
@@ -22,22 +22,23 @@ impl Launcher {
             .iter()
             .map(|(tab, _)| *tab)
             .find(|tab| *tab == self.home_tab)
-            .unwrap_or(HomeTab::Mods);
+            .unwrap_or(HomeTab::Changelog);
         // Icons beside the names only where every tab still has the room for both.
         let icons = self.window_width >= crate::glass_home::SIDE_BY_SIDE + 160.;
         let active = tabs.iter().position(|(tab, _)| *tab == open).unwrap_or(0);
         let items: Vec<_> = tabs
             .into_iter()
             .map(|(tab, count)| {
-                let (name, icon) = match tab {
-                    HomeTab::Overview => (tr("Overview"), "dashboard-square-01"),
-                    HomeTab::Mods => (tr("Installed mods"), "puzzle"),
-                    HomeTab::Packs => (tr("Resource packs"), "image-01"),
-                    HomeTab::Shaders => (tr("Shaders"), "flash"),
-                    HomeTab::Worlds => (tr("Worlds"), "earth"),
-                    HomeTab::Multiplayer => (tr("Saved servers"), "user-multiple-02"),
-                    HomeTab::Screenshots => (tr("Screenshots"), "image-01"),
-                    HomeTab::Console => (tr("Log"), "computer-terminal-01"),
+                let icon = match tab {
+                    HomeTab::Changelog => "book",
+                    HomeTab::Overview => "dashboard-square-01",
+                    HomeTab::Mods => "puzzle",
+                    HomeTab::Packs => "image-01",
+                    HomeTab::Shaders => "flash",
+                    HomeTab::Worlds => "earth",
+                    HomeTab::Multiplayer => "user-multiple-02",
+                    HomeTab::Screenshots => "image-01",
+                    HomeTab::Console => "computer-terminal-01",
                 };
                 let on = tab == open;
                 let ink_of = white(if on { ink::FULL } else { ink::BODY });
@@ -56,7 +57,7 @@ impl Launcher {
                             .whitespace_nowrap()
                             .overflow_hidden()
                             .text_ellipsis()
-                            .child(name),
+                            .child(tab.label()),
                     )
                     .children(count.filter(|n| *n > 0).map(|n| {
                         div()
@@ -85,7 +86,7 @@ impl Launcher {
         let body: Option<AnyElement> = match open {
             // The glass look has no Overview: its pieces live in their own tabs, Versions has the
             // patch notes, and what Play needs sits above the tabs.
-            HomeTab::Overview => None,
+            HomeTab::Changelog | HomeTab::Overview => None,
             HomeTab::Mods => Some(self.glass_instance_mods(cx).into_any_element()),
             HomeTab::Worlds => self.glass_worlds(cx).map(IntoElement::into_any_element),
             HomeTab::Multiplayer => self

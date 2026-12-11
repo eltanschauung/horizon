@@ -1,10 +1,10 @@
 //! The selected instance's tabs under Home's hero (docs/design-system.md, "Night"; plan R0, screen
-//! 5): Overview (what Play needs), then its worlds, servers, packs, screenshots and, once the game
-//! has said something, its console. One at a time, instead of one long page under the hero.
+//! 5): Changelog and the instance's other views, one at a time under the hero.
 use super::*;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum HomeTab {
+    Changelog,
     #[default]
     Overview,
     Mods,
@@ -18,10 +18,25 @@ pub(super) enum HomeTab {
 }
 
 impl HomeTab {
-    /// `HORIZON_LAUNCHER_PAGE=worlds` (or `instance-mods`, `multiplayer`, `packs`, `screenshots`,
+    pub(super) fn label(self) -> &'static str {
+        tr(match self {
+            Self::Changelog => "Changelog",
+            Self::Overview => "Overview",
+            Self::Mods => "Mods",
+            Self::Worlds => "Worlds",
+            Self::Multiplayer => "Servers",
+            Self::Packs => "Resource packs",
+            Self::Shaders => "Shaders",
+            Self::Screenshots => "Screenshots",
+            Self::Console => "Log",
+        })
+    }
+
+    /// `HORIZON_LAUNCHER_PAGE=changelog` (or `worlds`, `instance-mods`, `multiplayer`, `packs`, `screenshots`,
     /// `console`) opens Home on that tab, for screenshots.
     pub(super) fn from_env() -> Self {
         match std::env::var("HORIZON_LAUNCHER_PAGE").as_deref() {
+            Ok("changelog") => HomeTab::Changelog,
             Ok("instance-mods") => HomeTab::Mods,
             Ok(page) if page.starts_with("mod-") => HomeTab::Mods,
             Ok("worlds") => HomeTab::Worlds,
@@ -37,13 +52,13 @@ impl HomeTab {
 
 impl Launcher {
     /// The tabs the selected instance has now, with how many things each holds (None: not known
-    /// yet, or nothing to count). The glass look shows every tab (an empty one says so); the
-    /// blocky look shows Screenshots and Console only once there is something in them.
+    /// yet, or nothing to count). The blocky look only shows Screenshots when there are some.
+    /// The Log is reserved for the explicit screenshot preview.
     pub(super) fn home_tab_list(
         &mut self,
         cx: &mut Context<Self>,
     ) -> Vec<(HomeTab, Option<usize>)> {
-        let mut tabs = vec![(HomeTab::Overview, None)];
+        let mut tabs = vec![(HomeTab::Changelog, None), (HomeTab::Overview, None)];
         if self.selected_instance().is_none() {
             return tabs;
         }
@@ -60,7 +75,7 @@ impl Launcher {
         if every || shots > 0 {
             tabs.push((HomeTab::Screenshots, Some(shots)));
         }
-        if every || !self.prepare_log.is_empty() || self.client.is_some() {
+        if HomeTab::from_env() == HomeTab::Console {
             tabs.push((HomeTab::Console, None));
         }
         tabs
@@ -81,16 +96,7 @@ impl Launcher {
             .flex_wrap()
             .gap(px(4.))
             .children(tabs.into_iter().map(|(tab, count)| {
-                let name = match tab {
-                    HomeTab::Overview => tr("Overview"),
-                    HomeTab::Mods => tr("Installed mods"),
-                    HomeTab::Worlds => tr("Worlds"),
-                    HomeTab::Multiplayer => tr("Saved servers"),
-                    HomeTab::Packs => tr("Resource packs"),
-                    HomeTab::Shaders => tr("Shaders"),
-                    HomeTab::Screenshots => tr("Screenshots"),
-                    HomeTab::Console => tr("Console"),
-                };
+                let name = tab.label();
                 let label = match count {
                     Some(n) if n > 0 => format!("{name} {n}"),
                     _ => name.to_string(),
@@ -104,6 +110,7 @@ impl Launcher {
             }));
         // The open tab's own buttons sit at the strip's end, as a list's header would.
         let (actions, body) = match open {
+            HomeTab::Changelog => (None, None),
             HomeTab::Overview => (None, Some(overview.into_any_element())),
             HomeTab::Mods => {
                 let (actions, body) = split(self.instance_mods_tab(cx));
