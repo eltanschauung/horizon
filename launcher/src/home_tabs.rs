@@ -180,10 +180,24 @@ impl Launcher {
 }
 
 fn changelog() -> Div {
-    let changes = [
-        "Reworked launcher appearance to match Minecraft's old launcher",
-        "Removed unused launcher functions and menus for streamlining",
-    ];
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(16.))
+        .child(changelog_entry(
+            "11/12/2026 - Horizon - 1d61cda287",
+            &["Add news area, collapsed changelog and project status explanation"],
+        ))
+        .child(changelog_entry(
+            "11/12/2026 - Horizon - 038ec8c347",
+            &[
+                "Reworked launcher appearance to match Minecraft's old launcher",
+                "Removed unused launcher functions and menus for streamlining",
+            ],
+        ))
+}
+
+fn changelog_entry(heading: &'static str, changes: &[&'static str]) -> Div {
     div()
         .flex()
         .flex_col()
@@ -192,9 +206,9 @@ fn changelog() -> Div {
             div()
                 .text_size(px(18.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child("11/12/2026 - Horizon - 038ec8c347"),
+                .child(heading),
         )
-        .children(changes.into_iter().map(|change| {
+        .children(changes.iter().copied().map(|change| {
             div()
                 .flex()
                 .gap(px(8.))
