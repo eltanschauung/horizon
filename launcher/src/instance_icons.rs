@@ -67,6 +67,11 @@ impl Launcher {
         self.icon_image("mark:horizon-instance".into(), size, false, || Some(INSTANCE_MARK.to_vec()))
     }
 
+    pub(super) fn website_logo(&mut self, size: f32) -> Option<Arc<RenderImage>> {
+        const LOGO: &[u8] = include_bytes!("../assets/logos/bantculture.png");
+        self.icon_image("mark:bantculture".into(), size, false, || Some(LOGO.to_vec()))
+    }
+
     /// Vanilla's grass block, `size` points square.
     pub(super) fn grass_mark(&mut self, size: f32) -> Option<Arc<RenderImage>> {
         self.icon_image("mark:grass".into(), size, false, || Some(GRASS.to_vec()))

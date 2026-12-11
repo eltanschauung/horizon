@@ -63,8 +63,6 @@ pub(super) struct InstanceDialog {
     pub(super) logo: Option<&'static str>,
     /// The sheet was closed with edits not saved: asking whether to drop them.
     pub(super) discarding: bool,
-    /// Duplicate is copying this instance.
-    pub(super) copying: bool,
     /// A Java instance's maximum memory as set in the sheet, kept with Save: None until changed.
     pub(super) memory: Option<u32>,
 }
@@ -359,7 +357,6 @@ impl Launcher {
                 .map_or(instances::Channel::Stable, |i| i.channel),
             logo: None,
             discarding: false,
-            copying: false,
             memory: None,
             picture: None,
             editing: editing.map(|i| i.id),
@@ -372,20 +369,6 @@ impl Launcher {
         // A new one starts with the name it would get ("My Horizon"), until the player types one.
         if !editing_one {
             self.change(|_| {});
-        }
-    }
-
-    /// Opens the dialog for a copy of the selected instance, named after it.
-    pub(super) fn start_copy(&mut self) {
-        let Some(name) = self.selected_instance().map(|i| i.name.clone()) else {
-            return;
-        };
-        self.open_instance_dialog(None);
-        self.servers
-            .text(Field::InstanceName)
-            .set(format!("{name} copy"));
-        if let Some(d) = &mut self.instances.dialog {
-            d.copy = true;
         }
     }
 
@@ -918,7 +901,7 @@ impl Launcher {
         )
     }
 
-    /// The Play page's row for the selected instance: its folder, and changing, copying or
+    /// The Play page's row for the selected instance: its folder, and changing or
     /// exporting it.
     pub(super) fn instance_row(&mut self, n: usize, cx: &mut Context<Self>) -> Option<Div> {
         let t = self.theme;
@@ -935,14 +918,6 @@ impl Launcher {
                 button("instance-edit", "Edit…", Kind::Ghost, &t).on_click(cx.listener(
                     move |this, _: &ClickEvent, _, cx| {
                         this.open_instance_dialog(Some(edit.clone()));
-                        cx.notify();
-                    },
-                )),
-            )
-            .child(
-                button("instance-copy", "Copy…", Kind::Ghost, &t).on_click(cx.listener(
-                    move |this, _: &ClickEvent, _, cx| {
-                        this.start_copy();
                         cx.notify();
                     },
                 )),

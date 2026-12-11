@@ -184,7 +184,13 @@ impl Launcher {
                     })),
             );
         }
+        let website_logo = self.website_logo(16.);
+        let scale = self.scale;
         let link = |id: &'static str, label: &'static str, icon: &'static str, url: String| {
+            let glyph = match website_logo.as_ref().filter(|_| id == "website") {
+                Some(image) => instance_icons::centred(image.clone(), 16., scale).into_any_element(),
+                None => blocks::icon(icon, 16., shell::c(n.muted)).into_any_element(),
+            };
             let id = SharedString::from(id);
             track_hover(
                 div()
@@ -197,11 +203,7 @@ impl Launcher {
                     .px(px(8.))
                     .cursor_pointer()
                     .child(hover_layer(&id, shell::c(n.card_hi).opacity(0.5), 0., 0.))
-                    .child(
-                        div()
-                            .relative()
-                            .child(blocks::icon(icon, 16., shell::c(n.muted))),
-                    )
+                    .child(div().relative().child(glyph))
                     .child(
                         shell::text(theme::night::UI, shell::c(n.ink_soft))
                             .relative()

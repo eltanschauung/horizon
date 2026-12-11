@@ -245,8 +245,7 @@ impl Launcher {
             .cloned();
         if let Some(instance) = java {
             // Mojang's game: no Horizon version or preparation, only no game already running.
-            // It joins a server; a friend's code and opening a world are Horizon's.
-            self.joining = None;
+            // It can join a server. Direct world launch is available for Horizon instances.
             let server = self
                 .quick_play
                 .take()
@@ -362,7 +361,6 @@ impl Launcher {
         if let Some(why) = work.as_deref().and_then(|w| self.pack_folder_busy(w)) {
             self.client_error = Some(tr(why).into());
             self.starting_pack = None;
-            self.joining = None;
             self.quick_play = None;
             return;
         }

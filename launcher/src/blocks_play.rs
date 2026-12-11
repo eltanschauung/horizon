@@ -428,7 +428,7 @@ impl Launcher {
                                 .children(steps),
                         )
                         // Notes and friends are Horizon's.
-                        .children(java.is_none().then(|| self.home_card(&tag, cx))),
+                        .children(java.is_none().then(|| self.home_card(&tag)).flatten()),
                 )
         };
         let mut page = div().flex().flex_col().gap(px(28.)).child(banner);

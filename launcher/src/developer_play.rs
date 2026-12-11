@@ -20,7 +20,6 @@ impl Launcher {
                     }
                     self.client_error = Some(refused.in_window());
                     self.starting_pack = None;
-                    self.joining = None;
                     self.quick_play = None;
                     return;
                 }
@@ -41,7 +40,6 @@ impl Launcher {
                 if let Err(error) = horizon_launcher::developer_offline::require_capability(&tag) {
                     self.client_error = Some(error);
                     self.starting_pack = None;
-                    self.joining = None;
                     self.quick_play = None;
                     return;
                 }
@@ -62,7 +60,6 @@ impl Launcher {
                             tr("This instance no longer exists. Choose another instance to play.")
                                 .into(),
                         );
-                        self.joining = None;
                         self.quick_play = None;
                         account::discard_unread_sessions();
                         return;
@@ -74,11 +71,6 @@ impl Launcher {
             // What follows the profile's own arguments, in the same order: the player's extra
             // arguments come last, to add to the launcher's or override them.
             let mut after = std::process::Command::new("");
-            if let Some(code) = self.joining.take() {
-                if let Err(e) = backend::join_friend(&mut after, &code) {
-                    self.client_error = Some(e);
-                }
-            }
             if let Some((flag, value)) = self.quick_play.take() {
                 after.arg(flag).arg(value);
             }

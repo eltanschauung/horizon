@@ -1,6 +1,6 @@
 //! Home in the night look (docs/design-system.md, "Night"): the selected instance's name over the
 //! sky with what it plays and whether it is ready, Play and the actions beside it, and a card with
-//! what's new and joining a friend.
+//! what's new.
 use super::*;
 use crate::plate::alpha;
 use crate::shell::{action, c, label, Action};
@@ -336,132 +336,38 @@ impl Launcher {
             }))
     }
 
-    /// The card beside the hero, for a Horizon version: a line from a release's notes, and
-    /// joining a friend with their invite code.
-    pub(super) fn home_card(&self, tag: &str, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let n = t.night;
-        let summary = match &self.releases {
-            Load::Ready(list) => list
-                .iter()
-                .find(|r| r.tag == tag)
-                // A Nightly's notes name its build, nothing a player reads for.
-                .filter(|r| r.nightly.is_none())
-                .and_then(|r| backend::notes_summary(&r.body)),
-            _ => None,
-        };
-        let heading = |s: &str| {
-            shell::text(night::CAPTION, c(n.muted))
-                .relative()
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(tr(s).to_string())
-        };
-        let mut card = crate::plate::plate(&n)
+    /// A line from the selected Horizon version's release notes.
+    pub(super) fn home_card(&self, tag: &str) -> Option<Div> {
+        let n = self.theme.night;
+        let Load::Ready(list) = &self.releases else { return None };
+        let release = list.iter().find(|r| r.tag == tag && r.nightly.is_none())?;
+        let summary = backend::notes_summary(&release.body)?;
+        Some(crate::plate::plate(&n)
             .flex()
             .flex_none()
             .flex_col()
             .gap(px(8.))
             .w(px(360.))
-            .p(px(20.));
-        if let Some(line) = summary {
-            card = card
-                .child(heading("What's new"))
-                .child(
-                    shell::text(night::UI, c(n.ink))
-                        .relative()
-                        .font_weight(FontWeight::BOLD)
-                        .child(
-                            horizon_launcher::nightly::label(tag)
-                                .or_else(|| horizon_launcher::build_import::label(tag))
-                                .unwrap_or_else(|| tag.trim_start_matches('v').to_string()),
-                        ),
-                )
-                .child(
-                    shell::text(night::CAPTION, c(n.ink_soft))
-                        .relative()
-                        .line_clamp(3)
-                        .child(line),
-                )
-                .child(
-                    div()
-                        .relative()
-                        .my(px(8.))
-                        .h(px(1.))
-                        .bg(alpha(n.stroke, n.rule_alpha)),
-                );
-        }
-        card.child(heading("Join a friend"))
-            .child(self.friend_box(self.can_start(tag), cx))
+            .p(px(20.))
+            .child(
+                shell::text(night::CAPTION, c(n.muted))
+                    .relative()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(tr("What's new").to_string()),
+            )
+            .child(
+                shell::text(night::UI, c(n.ink))
+                    .relative()
+                    .font_weight(FontWeight::BOLD)
+                    .child(
+                        horizon_launcher::nightly::label(tag)
+                            .or_else(|| horizon_launcher::build_import::label(tag))
+                            .unwrap_or_else(|| tag.trim_start_matches('v').to_string()),
+                    ),
+            )
+            .child(shell::text(night::CAPTION, c(n.ink_soft)).relative().line_clamp(3).child(summary)))
     }
 
-    /// The invite code field and Join.
-    fn friend_box(&self, can_play: bool, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let n = t.night;
-        let focused = self.friend_focused;
-        let field = div()
-            .id("friend-code")
-            .track_focus(&self.friend_focus)
-            .flex()
-            .flex_1()
-            .min_w_0()
-            .items_center()
-            .h(px(theme::CONTROL))
-            .px(px(12.))
-            .overflow_hidden()
-            .rounded(px(night::RADIUS_CONTROL))
-            .border_1()
-            .border_color(if focused {
-                c(n.accent_hi)
-            } else {
-                alpha(n.stroke, 2. * n.stroke_alpha).into()
-            })
-            .bg(alpha(n.page, 0.6))
-            .font_family(theme::MONO)
-            .text_size(px(12.))
-            .cursor_text()
-            .child(line_edit::content(
-                &self.friend_code,
-                &t,
-                focused,
-                false,
-                false,
-                tr("Paste an invite code"),
-            ))
-            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                window.focus(&this.friend_focus, cx);
-                cx.notify();
-            }))
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
-                match line_edit::handle(&mut this.friend_code, ev, cx) {
-                    line_edit::Key::Pass => return,
-                    line_edit::Key::Enter => this.join_friend(),
-                    line_edit::Key::Escape => window.blur(cx),
-                    _ => {}
-                }
-                cx.stop_propagation();
-                cx.notify();
-            }));
-        let field = line_edit::mouse(field, cx, |this| &mut this.friend_code);
-        let valid = horizon_friends::invite::parse(self.friend_code.text()).is_some();
-        let mut join =
-            action("join-friend", Action::Raised, &t).child(label(tr("Join").to_string()));
-        if can_play && valid {
-            join = join.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.join_friend();
-                cx.notify();
-            }));
-        } else {
-            join = disabled(join);
-        }
-        div()
-            .relative()
-            .flex()
-            .items_center()
-            .gap(px(8.))
-            .child(field)
-            .child(join)
-    }
 }
 
 impl Launcher {

@@ -1,6 +1,6 @@
 //! Home's head in the glass look (the mockup's `HomeView`, `launcher-views.tsx`): the instance's
 //! edition, its icon and name, how long it was played, then Play with its menu, the version, the
-//! instance's mods and its folders, and joining a friend on the right. Dark appearance only.
+//! instance's mods and its folders. Dark appearance only.
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::deferred;
@@ -10,7 +10,7 @@ use std::time::Instant;
 /// Play, the version and the big icons are this tall (`h-14`).
 const TALL: f32 = 56.;
 /// The window width from which Home's head is laid out as the mockup's `xl` (1280 px); under it
-/// Play and the version are narrower and the invite code takes what is left of their row. The
+/// Play and the version are narrower. The
 /// account page and the theme editor also put their two columns side by side from it.
 pub(super) const WIDE: f32 = 1280.;
 /// The window width from which pages put their head and cards side by side (Overview, Mods,
@@ -51,10 +51,6 @@ impl Launcher {
             (None, Some(_)) => self.client_since = None,
             _ => {}
         }
-        // The invite code stays on the actions' row at every width (unlike the mockup's
-        // `xl:flex-row`, which moves it under them): on the right, 340 wide from 1280 px; under
-        // that it takes what is left, and the puzzle (the Mods tab below does the same) gives
-        // way to it.
         let wide = self.window_width >= WIDE;
         let mods = ui::big_icon("home-mods", "puzzle", &self.theme)
             .tooltip(ui::tip(tr("Mods in this instance")))
@@ -91,8 +87,6 @@ impl Launcher {
                 .children(Some(mods))
                 .children(self.folder_group(java.is_none(), cx))
                 .children(settings(self, cx))
-                .child(div().flex_1().min_w(px(22.)))
-                .child(self.glass_join_friend(tag, true, cx))
         } else {
             div()
                 .mt(px(32.))
@@ -108,7 +102,6 @@ impl Launcher {
                         .children(self.folder_group(java.is_none(), cx))
                         .children(settings(self, cx)),
                 )
-                .child(self.glass_join_friend(tag, false, cx))
         };
         div()
             .flex()
@@ -999,107 +992,6 @@ impl Launcher {
         Some(wrap)
     }
 
-    /// The invite code field (`JoinFriend`): 340 wide (`wide`), else what its row leaves, with a
-    /// shorter placeholder; the icon inside on the left, Join inside on the right.
-    fn glass_join_friend(&self, tag: &str, wide: bool, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let focused = self.friend_focused;
-        let join_label = tr("Join");
-        let pr = friend_code_padding_right(join_label);
-        let field = div()
-            .id("friend-code")
-            .track_focus(&self.friend_focus)
-            .flex()
-            .items_center()
-            .size_full()
-            .pl(px(48.))
-            .pr(px(pr))
-            .rounded(px(radius::LARGE))
-            .bg(white(if focused { 0.09 } else { 0.06 }))
-            .border_1()
-            .border_color(if focused {
-                ui::color(ui::look().accent_soft).opacity(0.7)
-            } else {
-                white(ui::edge::REST)
-            })
-            .relative()
-            .child(ui::back_edge(radius::LARGE, 0., true))
-            .font_family(horizon_theme::glass::FONT)
-            .text_size(px(14.))
-            .text_color(white(ink::FULL))
-            .cursor_text()
-            .overflow_hidden()
-            .child(
-                div()
-                    .flex_1()
-                    .h_full()
-                    .flex()
-                    .items_center()
-                    .overflow_hidden()
-                    .child(line_edit::content(
-                        &self.friend_code,
-                        &t,
-                        focused,
-                        false,
-                        false,
-                        if wide {
-                            "Paste a friend's invite code"
-                        } else {
-                            "Paste an invite code"
-                        },
-                    )),
-            )
-            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                window.focus(&this.friend_focus, cx);
-                cx.notify();
-            }))
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
-                match line_edit::handle(&mut this.friend_code, ev, cx) {
-                    line_edit::Key::Pass => return,
-                    line_edit::Key::Enter => this.join_friend(),
-                    line_edit::Key::Escape => window.blur(cx),
-                    _ => {}
-                }
-                cx.stop_propagation();
-                cx.notify();
-            }));
-        let field = line_edit::mouse(field, cx, |this| &mut this.friend_code);
-        let valid = horizon_friends::invite::parse(self.friend_code.text()).is_some();
-        let can = valid && (tag.is_empty() || self.can_start(tag));
-        let join = ui::quiet("join-friend", join_label, 40., &t);
-        let join = if can {
-            join.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.join_friend();
-                cx.notify();
-            }))
-        } else {
-            join.opacity(0.4).cursor_default()
-        };
-        let wide_w = 340. + (pr - 84.);
-        div()
-            .relative()
-            .when(wide, |d| d.flex_none().w(px(wide_w)))
-            .when(!wide, |d| d.w(px(wide_w)).max_w_full())
-            .h(px(TALL))
-            .child(field)
-            .child(
-                div()
-                    .absolute()
-                    .left(px(16.))
-                    .top(px((TALL - 19.) / 2.))
-                    .child(ui::icon("user-add-01", 19., white(ink::NOTE))),
-            )
-            .child(div().absolute().right(px(8.)).top(px(8.)).child(join))
-    }
-}
-
-/// Right padding for the invite code text field. In English ("Join"), the button is ~58 px wide,
-/// so 84 px leaves a clean margin from the button placed at right: 8 px. In locales with longer
-/// labels (French "Rejoindre", German "Beitreten", Ukrainian "Приєднатися"), the button is wider;
-/// expand the field's padding so the button never overlaps the entered text or placeholder (#9507).
-fn friend_code_padding_right(join_label: &str) -> f32 {
-    let btn_width = 28. + (join_label.chars().count() as f32 * 8.5).max(30.);
-    (8. + btn_width + 12.).max(84.)
 }
 
 /// One of the two buttons at the hero title's right: 40 px glass with an 18 px icon and its
@@ -1213,26 +1105,5 @@ mod tests {
         assert_eq!(since(m(20 * 60), 1, "2026-11-02"), "20 hours ago");
         assert_eq!(since(m(30 * 60), 1, "2026-11-02"), "yesterday");
         assert_eq!(since(m(3 * 24 * 60), 3, "2026-10-31"), "Oct 31");
-    }
-
-    #[test]
-    fn friend_code_padding_right_clears_localized_join_button() {
-        for label in [
-            "Join",
-            "Rejoindre",
-            "Beitreten",
-            "Приєднатися",
-            "Unirse",
-            "Dołącz",
-            "Reunir-se",
-        ] {
-            let pr = friend_code_padding_right(label);
-            let btn_width = 28. + label.chars().count() as f32 * 8.5;
-            let btn_right_extent = 8. + btn_width;
-            assert!(
-                pr >= btn_right_extent + 10.,
-                "padding {pr} must clear button right extent {btn_right_extent} for label '{label}'"
-            );
-        }
     }
 }

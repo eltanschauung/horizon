@@ -691,52 +691,13 @@ impl Launcher {
             )
     }
 
-    /// General's rows: a copy, a desktop shortcut and the folder.
+    /// General's rows: a desktop shortcut and the folder.
     fn sheet_actions(&mut self, editing: &Instance, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let home = editing.home.clone();
         let (id, name) = (editing.id.clone(), editing.name.clone());
         let own = matches!(editing.kind, InstanceKind::Default | InstanceKind::Own);
         let mut rows = div();
-        if own && editing.java.is_none() {
-            let (from, copy_name) = (id.clone(), trf("{name} copy", &[("name", &name)]));
-            // The copy is made from the saved instance: edits not saved yet would be left out of
-            // it, so they are settled first.
-            let unsaved = self.sheet_changed();
-            let busy = self.instances.dialog.as_ref().is_some_and(|d| d.busy);
-            let copying = self.instances.dialog.as_ref().is_some_and(|d| d.copying);
-            let duplicate = button(
-                "sheet-duplicate",
-                if copying { "Copying…" } else { "Duplicate" },
-                Kind::Secondary,
-                &t,
-            );
-            rows = rows.child(ui::setting_row(
-                tr("Duplicate"),
-                Some(
-                    div()
-                        .child(match (copying, unsaved) {
-                            (true, _) => tr("Making the copy. When it's ready, this window closes and the copy is selected."),
-                            (false, true) => tr(
-                                "Save your edits first: the copy is made from the saved instance.",
-                            ),
-                            (false, false) => tr("A copy with the same worlds, options and packs."),
-                        })
-                        .into_any_element(),
-                ),
-                Some(
-                    match unsaved || busy {
-                        true => disabled(duplicate),
-                        false => {
-                            duplicate.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                this.duplicate_instance(from.clone(), copy_name.to_string(), cx);
-                            }))
-                        }
-                    }
-                    .into_any_element(),
-                ),
-            ));
-        }
         if own {
             let has = self.has_shortcut(&id);
             rows = rows.child(ui::setting_row(
@@ -917,66 +878,6 @@ impl Launcher {
         )
     }
 
-    /// Copies `from` into a new instance named `name` on a thread, then selects it.
-    fn duplicate_instance(&mut self, from: String, name: String, cx: &mut Context<Self>) {
-        if let Some(d) = &mut self.instances.dialog {
-            d.busy = true;
-            d.copying = true;
-        }
-        let source = from.clone();
-        let task = cx.background_spawn(async move {
-            let made = instances::create(&name, Some(&from))?;
-            instances::edit(&made.id, |m| m.name = Some(name))
-        });
-        cx.spawn(async move |this, cx| {
-            let result = task.await;
-            let _ = this.update(cx, |this, cx| {
-                match result {
-                    Ok(instance) => {
-                        crate::glass_toast::say(trf(
-                            "Created {name}",
-                            &[("name", instance.name.as_str())],
-                        ));
-                        // The sheet closes onto the copy unless it holds edits made meanwhile
-                        // (or is another instance's now): those stay open.
-                        let left_alone = this
-                            .instances
-                            .dialog
-                            .as_ref()
-                            .is_some_and(|d| d.editing.as_deref() != Some(source.as_str()))
-                            || this.sheet_changed();
-                        this.reload_instances();
-                        match (left_alone, &mut this.instances.dialog) {
-                            (true, Some(d)) => {
-                                if d.editing.as_deref() == Some(source.as_str()) {
-                                    d.busy = false;
-                                    d.copying = false;
-                                }
-                            }
-                            _ => {
-                                this.instances.dialog = None;
-                                this.select_instance(&instance);
-                            }
-                        }
-                    }
-                    Err(e) => {
-                        if let Some(d) = this
-                            .instances
-                            .dialog
-                            .as_mut()
-                            .filter(|d| d.editing.as_deref() == Some(source.as_str()))
-                        {
-                            d.busy = false;
-                            d.copying = false;
-                        }
-                        crate::glass_toast::say(e)
-                    }
-                }
-                cx.notify();
-            });
-        })
-        .detach();
-    }
 }
 
 #[cfg(test)]

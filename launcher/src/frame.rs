@@ -408,8 +408,14 @@ impl Launcher {
         let label = ((p - 0.35) / 0.65).clamp(0., 1.);
         let fade = move |d: Div| d.min_w_0().overflow_hidden().opacity(label);
 
+        let website_logo = self.website_logo(19.);
+        let scale = self.scale;
         // A rail button: an icon, its name beside it once the rail opens.
         let button = |id: SharedString, icon: &'static str, name: SharedString, active: bool| {
+            let glyph = match website_logo.as_ref().filter(|_| &*id == "website") {
+                Some(image) => instance_icons::centred(image.clone(), 19., scale).into_any_element(),
+                None => ui::icon(icon, 19., white(ink::SOFT)).into_any_element(),
+            };
             keyboard(
                 track_hover(
                     div()
@@ -432,7 +438,7 @@ impl Launcher {
                         .when(active, |d| d.bg(white(fill::ACTIVE)))
                         .cursor_pointer()
                         .child(ui::hover_edge(&id, radius::ROW, fill::ROW_HOVER, true))
-                        .child(ui::icon(icon, 19., white(ink::SOFT)).relative())
+                        .child(div().relative().child(glyph))
                         .child(
                             fade(ui::text(14., FontWeight::MEDIUM, ink::STRONG).relative())
                                 .whitespace_nowrap()
@@ -1089,7 +1095,7 @@ impl Launcher {
         ))
     }
 
-    /// The ⋮ menu of a sidebar row, beside it: Edit…, Duplicate…, Open folder, Export…,
+    /// The ⋮ menu of a sidebar row, beside it: Edit…, Open folder, Export…,
     /// launch settings, the desktop shortcut, then Delete… (asked twice). Each acts on that instance.
     pub(super) fn row_menu(
         &mut self,
@@ -1118,8 +1124,7 @@ impl Launcher {
             this.select_instance(i);
             this.go(Page::Play);
         };
-        let (edit, copy, export, launch, shortcut) = (
-            instance.clone(),
+        let (edit, export, launch, shortcut) = (
             instance.clone(),
             instance.clone(),
             instance.clone(),
@@ -1128,7 +1133,6 @@ impl Launcher {
         let home = instance.home.clone();
         let labels = [
             tr("Edit…"),
-            tr("Duplicate…"),
             tr("Open folder"),
             tr("Export…"),
             tr("Launch…"),
@@ -1143,7 +1147,7 @@ impl Launcher {
                 tr("Delete…")
             },
         ];
-        let [edit_label, copy_label, folder_label, export_label, launch_label, shortcut_label, delete_label] =
+        let [edit_label, folder_label, export_label, launch_label, shortcut_label, delete_label] =
             labels;
         let viewport_width = f32::from(viewport.width);
         let width = ui::menu_content_width(window, &labels)
@@ -1163,15 +1167,6 @@ impl Launcher {
                     move |this, _: &ClickEvent, _, cx| {
                         this.row_menu.open = None;
                         this.open_instance_sheet(edit.clone(), glass_sheet::SheetTab::General);
-                        cx.notify();
-                    },
-                )),
-            )
-            .child(
-                item("duplicate", "copy-01", copy_label.into()).on_click(cx.listener(
-                    move |this, _: &ClickEvent, _, cx| {
-                        pick(this, &copy);
-                        this.start_copy();
                         cx.notify();
                     },
                 )),

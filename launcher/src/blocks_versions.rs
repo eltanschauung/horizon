@@ -1,9 +1,7 @@
-//! Quick play, joining a friend, and the blocky look's Versions page.
+//! Quick play and the blocky look's Versions page.
 use super::*;
 
 impl Launcher {
-    /// Join a friend: a code field and Join, which starts the game straight
-    /// into the friend's world (errors show in the game).
     /// Plays the selected instance straight into a world (`--world`) or a server (`--server`):
     /// flags every Horizon release takes.
     pub(crate) fn quick_play(&mut self, flag: &'static str, value: String) {
@@ -11,17 +9,6 @@ impl Launcher {
         self.play();
         if self.starting_client.is_none() {
             self.quick_play = None;
-        }
-    }
-
-    pub(crate) fn join_friend(&mut self) {
-        if horizon_friends::invite::parse(self.friend_code.text()).is_none() {
-            return;
-        }
-        self.joining = Some(self.friend_code.text().to_string());
-        self.play();
-        if self.starting_client.is_none() {
-            self.joining = None;
         }
     }
 
