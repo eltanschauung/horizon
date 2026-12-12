@@ -71,7 +71,7 @@ impl Launcher {
         .mb_0();
         let open = self.mods.kind;
         let active = KINDS.iter().position(|(k, _, _)| *k == open).unwrap_or(0);
-        let items: Vec<_> = KINDS
+        let mut items: Vec<_> = KINDS
             .into_iter()
             .map(|(kind, label, _)| {
                 small_tab(format!("mods-tab-{label}").into(), kind == open, &t)
@@ -82,6 +82,11 @@ impl Launcher {
                     }))
             })
             .collect();
+        items.push(
+            small_tab("mods-return".into(), false, &t)
+                .child(tr("Return"))
+                .on_click(cx.listener(Self::return_to_instance_mods)),
+        );
         let tabs = ui::pill_strip(
             "mods-kinds",
             active,

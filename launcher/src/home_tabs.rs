@@ -167,6 +167,7 @@ impl Launcher {
                     .child("Whalecraft News"),
             )
             .child("Welcome to Whalecraft! This project is still alive. Current status: working on website, streamlining launcher, migrating from a Horizon fork to using upstream. Stay tuned for server revival after sufficient gameplay additions are complete.")
+            .child("What is Whalecraft anyway? This is a Touhou modpack and multiplayer server for the open source Minecraft decompilation called Horizon.")
             .child(div().flex().child(
                 button("toggle-changelog", label, Kind::Secondary, &self.theme)
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

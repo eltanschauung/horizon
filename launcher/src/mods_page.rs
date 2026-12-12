@@ -1154,6 +1154,12 @@ impl Launcher {
         }
     }
 
+    fn return_to_instance_mods(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.home_tab = home_tabs::HomeTab::Mods;
+        self.go(Page::Play);
+        cx.notify();
+    }
+
     /// Find mods from an instance: the registry's mods, only those that work on it, as a list.
     pub(super) fn mods_find_for_instance(&mut self) {
         self.mods_set_kind(PackKind::Mod);
@@ -1269,7 +1275,11 @@ impl Launcher {
                     cx.notify();
                 });
             }
-        });
+        })
+        .child(
+            shell::tab("mods-return", tr("Return"), false, &t)
+                .on_click(cx.listener(Self::return_to_instance_mods)),
+        );
         let everything = self.mods.everything;
         let toggle = div()
             .id("mods-everything")
