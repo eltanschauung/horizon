@@ -164,10 +164,9 @@ impl Launcher {
                 div()
                     .text_size(px(26.))
                     .font_weight(FontWeight::BOLD)
-                    .child("Whalecraft News"),
+                    .child(self.news_content.title.clone()),
             )
-            .child("Welcome to Whalecraft! This project is still alive. Current status: working on website, streamlining launcher, migrating from a Horizon fork to using upstream. Stay tuned for server revival after sufficient gameplay additions are complete.")
-            .child("What is Whalecraft anyway? This is a Touhou modpack and multiplayer server for the open source Minecraft decompilation called Horizon.")
+            .children(self.news_content.paragraphs.iter().cloned().map(|text| div().child(text)))
             .child(div().flex().child(
                 button("toggle-changelog", label, Kind::Secondary, &self.theme)
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -175,38 +174,20 @@ impl Launcher {
                         cx.notify();
                     })),
             ))
-            .children(self.changelog_open.then(changelog))
+            .children(self.changelog_open.then(|| changelog(&self.news_content)))
             .into_any_element()
     }
 }
 
-fn changelog() -> Div {
+fn changelog(news: &horizon_launcher::server_sync::news::News) -> Div {
     div()
         .flex()
         .flex_col()
         .gap(px(16.))
-        .child(changelog_entry(
-            "12/12/2026 - Horizon Mods - 8c0f2e2f2a",
-            &[
-                "Bug fixes, quality of life changes for Magic Brooms, restored missing sounds for Touhou mob attacks and projectile collisions",
-                "Added an Advertisements mod for useful server information printouts in chat",
-                "Add mod settings for the Classic Music mod, allowing clients to enable/disable any song",
-            ],
-        ))
-        .child(changelog_entry(
-            "11/12/2026 - Horizon - 1d61cda287",
-            &["Add news area, collapsed changelog and project status explanation"],
-        ))
-        .child(changelog_entry(
-            "11/12/2026 - Horizon - 038ec8c347",
-            &[
-                "Reworked launcher appearance to match Minecraft's old launcher",
-                "Removed unused launcher functions and menus for streamlining",
-            ],
-        ))
+        .children(news.entries.iter().map(|entry| changelog_entry(&entry.heading, &entry.changes)))
 }
 
-fn changelog_entry(heading: &'static str, changes: &[&'static str]) -> Div {
+fn changelog_entry(heading: &str, changes: &[String]) -> Div {
     div()
         .flex()
         .flex_col()
@@ -215,9 +196,9 @@ fn changelog_entry(heading: &'static str, changes: &[&'static str]) -> Div {
             div()
                 .text_size(px(18.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(heading),
+                .child(heading.to_owned()),
         )
-        .children(changes.iter().copied().map(|change| {
+        .children(changes.iter().cloned().map(|change| {
             div()
                 .flex()
                 .gap(px(8.))

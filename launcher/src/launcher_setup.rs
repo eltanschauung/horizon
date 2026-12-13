@@ -247,6 +247,7 @@ impl Launcher {
             prepare_tag: None,
             download_seen: None,
             home_tab: home_tabs::HomeTab::from_env(),
+            news_content: horizon_launcher::server_sync::news::cached(),
             changelog_open: false,
             home_menu: Default::default(),
             list_hover: None,
@@ -356,6 +357,17 @@ impl Launcher {
         }
         // What the game and the launcher kept, if the player allows it and there is a server.
         this.mod_preview_from_env();
+        cx.spawn(async move |this, cx| {
+            let result = cx.background_executor().spawn(async {
+                horizon_launcher::server_sync::news::refresh()
+            }).await;
+            if let Some(news) = result {
+                let _ = this.update(cx, |this, cx| {
+                    this.news_content = news;
+                    cx.notify();
+                });
+            }
+        }).detach();
         telemetry::send_in_background();
         telemetry::watch_playing(this.tx.clone());
         telemetry::watch_official(this.tx.clone());

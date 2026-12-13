@@ -14,6 +14,8 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 
+pub mod news;
+
 pub const CHANNEL: &str =
     "https://raw.githubusercontent.com/eltanschauung/horizon/server-sync/manifest.json";
 const RECORD: &str = ".horizon-server-sync/manifest.json";
