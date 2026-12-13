@@ -186,6 +186,14 @@ fn changelog() -> Div {
         .flex_col()
         .gap(px(16.))
         .child(changelog_entry(
+            "12/12/2026 - Horizon Mods - 8c0f2e2f2a",
+            &[
+                "Bug fixes, quality of life changes for Magic Brooms, restored missing sounds for Touhou mob attacks and projectile collisions",
+                "Added an Advertisements mod for useful server information printouts in chat",
+                "Add mod settings for the Classic Music mod, allowing clients to enable/disable any song",
+            ],
+        ))
+        .child(changelog_entry(
             "11/12/2026 - Horizon - 1d61cda287",
             &["Add news area, collapsed changelog and project status explanation"],
         ))
