@@ -1,7 +1,7 @@
 {
   "base": "snapshot-2026-11-29-1db5e59",
   "game_revision": "1db5e591ac6d5dad91bd32cc7050ce58fddbaa31",
-  "generation": "305f431a7a20e1e0f28ce3e524f3d5364645b04b918a195e290702b834b56122",
+  "generation": "90cdc16718d1083abd20e870a180d80ca9f61cf870f44c5a71815fd73a83d61c",
   "packages": [
     {
       "id": "alice_dolls",
@@ -10,7 +10,7 @@
       "required": true,
       "sha256": "66c67c5e7eb5837af2518a241698c8adc8568f6fd9f448a7e387cf1e7c140ebc",
       "size": 99369,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/alice_dolls-66c67c5e7eb5837af2518a241698c8adc8568f6fd9f448a7e387cf1e7c140ebc.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/alice_dolls-66c67c5e7eb5837af2518a241698c8adc8568f6fd9f448a7e387cf1e7c140ebc.hmod",
       "version": "0.19.0"
     },
     {
@@ -20,7 +20,7 @@
       "required": true,
       "sha256": "b42d6ffb42d5948d517b0175b9d73a1006573a1942bd3e3d45d60750b0de2057",
       "size": 1392541,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/betterdeserttemples-b42d6ffb42d5948d517b0175b9d73a1006573a1942bd3e3d45d60750b0de2057.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/betterdeserttemples-b42d6ffb42d5948d517b0175b9d73a1006573a1942bd3e3d45d60750b0de2057.hmod",
       "version": "0.2.0"
     },
     {
@@ -30,7 +30,7 @@
       "required": true,
       "sha256": "a3eb58b8cc8cde512ca74bc789e0f38ba92bd644b2612716e0360fb3029779fa",
       "size": 338627,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/betterendisland-a3eb58b8cc8cde512ca74bc789e0f38ba92bd644b2612716e0360fb3029779fa.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/betterendisland-a3eb58b8cc8cde512ca74bc789e0f38ba92bd644b2612716e0360fb3029779fa.hmod",
       "version": "0.2.0"
     },
     {
@@ -40,7 +40,7 @@
       "required": true,
       "sha256": "8f1ba6b9f6b55ec228466aed76d573bf9ef7a4103a567569d5b64f8eefa66f96",
       "size": 1393120,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/betterjungletemples-8f1ba6b9f6b55ec228466aed76d573bf9ef7a4103a567569d5b64f8eefa66f96.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/betterjungletemples-8f1ba6b9f6b55ec228466aed76d573bf9ef7a4103a567569d5b64f8eefa66f96.hmod",
       "version": "0.2.0"
     },
     {
@@ -50,7 +50,7 @@
       "required": true,
       "sha256": "57b17c34c8830dcd38d7fd56a519f8ae08f2c18c243733d861b909d33a9dc722",
       "size": 55541,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/betterwitchhuts-57b17c34c8830dcd38d7fd56a519f8ae08f2c18c243733d861b909d33a9dc722.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/betterwitchhuts-57b17c34c8830dcd38d7fd56a519f8ae08f2c18c243733d861b909d33a9dc722.hmod",
       "version": "0.2.0"
     },
     {
@@ -60,7 +60,7 @@
       "required": true,
       "sha256": "0b25d06fc99754a9b2e8279655ce01ca0f40549d03d8a500caff999553f8d091",
       "size": 50113,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/bibliocraft-0b25d06fc99754a9b2e8279655ce01ca0f40549d03d8a500caff999553f8d091.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/bibliocraft-0b25d06fc99754a9b2e8279655ce01ca0f40549d03d8a500caff999553f8d091.hmod",
       "version": "0.2.0"
     },
     {
@@ -70,7 +70,7 @@
       "required": true,
       "sha256": "5001fdfdbb9603cffa2bfb5ec8d6f68ea44fc3b1f0141edef443fda6515d7611",
       "size": 27496679,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/biomesoplenty-5001fdfdbb9603cffa2bfb5ec8d6f68ea44fc3b1f0141edef443fda6515d7611.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/biomesoplenty-5001fdfdbb9603cffa2bfb5ec8d6f68ea44fc3b1f0141edef443fda6515d7611.hmod",
       "version": "0.2.9"
     },
     {
@@ -80,7 +80,7 @@
       "required": true,
       "sha256": "889387fc9d8c32e4b3e295124a023b3673f36892d795cd6615399909d007a4e7",
       "size": 19703904,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/block_variety-889387fc9d8c32e4b3e295124a023b3673f36892d795cd6615399909d007a4e7.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/block_variety-889387fc9d8c32e4b3e295124a023b3673f36892d795cd6615399909d007a4e7.hmod",
       "version": "0.5.8"
     },
     {
@@ -90,7 +90,7 @@
       "required": true,
       "sha256": "2bf3b3b6098a179cc56096200244f93f86dc0c28a4cd42918f3c7b7b08a9f2aa",
       "size": 1372547,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/gensouworks_horizon-2bf3b3b6098a179cc56096200244f93f86dc0c28a4cd42918f3c7b7b08a9f2aa.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/gensouworks_horizon-2bf3b3b6098a179cc56096200244f93f86dc0c28a4cd42918f3c7b7b08a9f2aa.hmod",
       "version": "0.1.2"
     },
     {
@@ -100,7 +100,7 @@
       "required": true,
       "sha256": "b94b19f80730d4f4343c751712dd87e3afd6099fd38d839ffa09204ee18ec65a",
       "size": 8043,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/gravestone-b94b19f80730d4f4343c751712dd87e3afd6099fd38d839ffa09204ee18ec65a.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/gravestone-b94b19f80730d4f4343c751712dd87e3afd6099fd38d839ffa09204ee18ec65a.hmod",
       "version": "1.0.0"
     },
     {
@@ -110,7 +110,7 @@
       "required": true,
       "sha256": "ebf6f195884a15253fecb03263bdcc221f9c7243c9f03c0b7ebe31b427ebd7f5",
       "size": 122022,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/horizon_magic_brooms-ebf6f195884a15253fecb03263bdcc221f9c7243c9f03c0b7ebe31b427ebd7f5.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/horizon_magic_brooms-ebf6f195884a15253fecb03263bdcc221f9c7243c9f03c0b7ebe31b427ebd7f5.hmod",
       "version": "0.1.2"
     },
     {
@@ -120,7 +120,7 @@
       "required": true,
       "sha256": "d93103824a41592f97f1dd7d08c878c2acb9278a16965a02970bf9749ccebc91",
       "size": 14650,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/misogynist_unexpansion-d93103824a41592f97f1dd7d08c878c2acb9278a16965a02970bf9749ccebc91.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/misogynist_unexpansion-d93103824a41592f97f1dd7d08c878c2acb9278a16965a02970bf9749ccebc91.hmod",
       "version": "0.2.3"
     },
     {
@@ -130,7 +130,7 @@
       "required": true,
       "sha256": "09b381fc58a158cdce733144bc89335e9a8b894331de11461a2b6f387c2d552d",
       "size": 2217884,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/mvs-09b381fc58a158cdce733144bc89335e9a8b894331de11461a2b6f387c2d552d.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/mvs-09b381fc58a158cdce733144bc89335e9a8b894331de11461a2b6f387c2d552d.hmod",
       "version": "0.1.0"
     },
     {
@@ -140,7 +140,7 @@
       "required": true,
       "sha256": "296a6522c729ef75cfec2394db5652eafecdf29ec76c732b444efbde5857843f",
       "size": 127124,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/naturescompass-296a6522c729ef75cfec2394db5652eafecdf29ec76c732b444efbde5857843f.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/naturescompass-296a6522c729ef75cfec2394db5652eafecdf29ec76c732b444efbde5857843f.hmod",
       "version": "1.9.7-horizon.1"
     },
     {
@@ -150,7 +150,7 @@
       "required": true,
       "sha256": "87a16440191732b766a20acfe78dcb37e83ee58d873e3811a71ac0892395f865",
       "size": 4233407,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/structure_addon-87a16440191732b766a20acfe78dcb37e83ee58d873e3811a71ac0892395f865.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/structure_addon-87a16440191732b766a20acfe78dcb37e83ee58d873e3811a71ac0892395f865.hmod",
       "version": "0.4.2+ore.1"
     },
     {
@@ -160,7 +160,7 @@
       "required": true,
       "sha256": "252b137245ae53eac892f8be54466c35f131b9dd5915fa14d729f355bc4a7822",
       "size": 2074277,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/thkaguyamod-252b137245ae53eac892f8be54466c35f131b9dd5915fa14d729f355bc4a7822.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/thkaguyamod-252b137245ae53eac892f8be54466c35f131b9dd5915fa14d729f355bc4a7822.hmod",
       "version": "0.8.0"
     },
     {
@@ -170,7 +170,7 @@
       "required": true,
       "sha256": "fb9bf5c3f299d0d955c95f1e292fe023f5336e60bfa0a2a41ca15926d34a97bb",
       "size": 107967,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/thmobs-fb9bf5c3f299d0d955c95f1e292fe023f5336e60bfa0a2a41ca15926d34a97bb.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/thmobs-fb9bf5c3f299d0d955c95f1e292fe023f5336e60bfa0a2a41ca15926d34a97bb.hmod",
       "version": "0.9.2"
     },
     {
@@ -180,7 +180,7 @@
       "required": true,
       "sha256": "f0fbbd6cf11ae810e11189ba049bdae716671210154e9a963ece0435e0608aa5",
       "size": 256892,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/yukari_gap-f0fbbd6cf11ae810e11189ba049bdae716671210154e9a963ece0435e0608aa5.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/yukari_gap-f0fbbd6cf11ae810e11189ba049bdae716671210154e9a963ece0435e0608aa5.hmod",
       "version": "0.7.0+sdk.1"
     },
     {
@@ -190,7 +190,7 @@
       "required": true,
       "sha256": "5feaf73e264b9483631947770b68b23f97c4c893b4f6183f2aae9aa5d7b0668e",
       "size": 96979,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/yungsextras-5feaf73e264b9483631947770b68b23f97c4c893b4f6183f2aae9aa5d7b0668e.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/yungsextras-5feaf73e264b9483631947770b68b23f97c4c893b4f6183f2aae9aa5d7b0668e.hmod",
       "version": "0.2.0"
     },
     {
@@ -200,7 +200,7 @@
       "required": true,
       "sha256": "ab04797c20b2489b77e5925c7ea7affec6b2061c6bb4e743a4f7b730a46c92ed",
       "size": 2668,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/advertisements-ab04797c20b2489b77e5925c7ea7affec6b2061c6bb4e743a4f7b730a46c92ed.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/advertisements-ab04797c20b2489b77e5925c7ea7affec6b2061c6bb4e743a4f7b730a46c92ed.hmod",
       "version": "0.1.0"
     },
     {
@@ -210,7 +210,7 @@
       "required": true,
       "sha256": "b76a2a126643c5cce727401d5d36aff3d8ca19178ef951b79f5c628454f86bc3",
       "size": 239846,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/alice_dolls_native-b76a2a126643c5cce727401d5d36aff3d8ca19178ef951b79f5c628454f86bc3.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/alice_dolls_native-b76a2a126643c5cce727401d5d36aff3d8ca19178ef951b79f5c628454f86bc3.hmod",
       "version": "0.47.2+sdk.1"
     },
     {
@@ -220,7 +220,7 @@
       "required": true,
       "sha256": "f184959a19fda9a8b38afda362f5d02608af75e78af103ea48685ad08e258b4e",
       "size": 4030054,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/arcadiandream-f184959a19fda9a8b38afda362f5d02608af75e78af103ea48685ad08e258b4e.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/arcadiandream-f184959a19fda9a8b38afda362f5d02608af75e78af103ea48685ad08e258b4e.hmod",
       "version": "0.1.0+sdk.10"
     },
     {
@@ -230,7 +230,7 @@
       "required": true,
       "sha256": "30b29aae4b7333657d67ea6e12d7a9f423ba89b5c6b815f92c0c5b1de523d776",
       "size": 123084,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/block_variety_native-30b29aae4b7333657d67ea6e12d7a9f423ba89b5c6b815f92c0c5b1de523d776.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/block_variety_native-30b29aae4b7333657d67ea6e12d7a9f423ba89b5c6b815f92c0c5b1de523d776.hmod",
       "version": "0.8.0"
     },
     {
@@ -240,7 +240,7 @@
       "required": true,
       "sha256": "b60f42cd0d4882e2b8f2424914ad803156a87e2565b1f78bba05a4d31fb9b073",
       "size": 11227,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/build_tweaks-b60f42cd0d4882e2b8f2424914ad803156a87e2565b1f78bba05a4d31fb9b073.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/build_tweaks-b60f42cd0d4882e2b8f2424914ad803156a87e2565b1f78bba05a4d31fb9b073.hmod",
       "version": "0.1.0"
     },
     {
@@ -250,7 +250,7 @@
       "required": false,
       "sha256": "8f8e58568ff464a254e6068fd58a998aeeffc911b3a06ffdae8b21017b318946",
       "size": 3093,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/chatheads-8f8e58568ff464a254e6068fd58a998aeeffc911b3a06ffdae8b21017b318946.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/chatheads-8f8e58568ff464a254e6068fd58a998aeeffc911b3a06ffdae8b21017b318946.hmod",
       "version": "0.2.0"
     },
     {
@@ -260,7 +260,7 @@
       "required": false,
       "sha256": "8a026c03d3191e1bb2ef9146477d83ab5e3e0906184ff0518e3c753c81b2a418",
       "size": 8539,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/classic_music-8a026c03d3191e1bb2ef9146477d83ab5e3e0906184ff0518e3c753c81b2a418.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/classic_music-8a026c03d3191e1bb2ef9146477d83ab5e3e0906184ff0518e3c753c81b2a418.hmod",
       "version": "0.3.0"
     },
     {
@@ -270,7 +270,7 @@
       "required": true,
       "sha256": "354c168235c2b77d12b6e125fc4b1a91ced2c3532f811bc8ba1c0d468908ad24",
       "size": 40736,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/curios_horizon-354c168235c2b77d12b6e125fc4b1a91ced2c3532f811bc8ba1c0d468908ad24.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/curios_horizon-354c168235c2b77d12b6e125fc4b1a91ced2c3532f811bc8ba1c0d468908ad24.hmod",
       "version": "0.1.1"
     },
     {
@@ -280,7 +280,7 @@
       "required": true,
       "sha256": "aa3282991e788a7a2bed4a9cc8a79d796f5989f7c38243a511826af843365ebd",
       "size": 4751,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/custom_books_api-aa3282991e788a7a2bed4a9cc8a79d796f5989f7c38243a511826af843365ebd.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/custom_books_api-aa3282991e788a7a2bed4a9cc8a79d796f5989f7c38243a511826af843365ebd.hmod",
       "version": "0.1.0"
     },
     {
@@ -290,7 +290,7 @@
       "required": true,
       "sha256": "9e91adefd05d224f85ffac270d5af34ab2d6dd001d69b94182e3a10c62be1f1d",
       "size": 39809,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/dynamiclights-9e91adefd05d224f85ffac270d5af34ab2d6dd001d69b94182e3a10c62be1f1d.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/dynamiclights-9e91adefd05d224f85ffac270d5af34ab2d6dd001d69b94182e3a10c62be1f1d.hmod",
       "version": "1.1.0+sdk.2"
     },
     {
@@ -300,7 +300,7 @@
       "required": false,
       "sha256": "0e79f807f6f1456ab24aea0db12b24d949ab831553eae054989374b61f8ab96e",
       "size": 6323,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/eating_drinking_animation-0e79f807f6f1456ab24aea0db12b24d949ab831553eae054989374b61f8ab96e.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/eating_drinking_animation-0e79f807f6f1456ab24aea0db12b24d949ab831553eae054989374b61f8ab96e.hmod",
       "version": "0.2.0"
     },
     {
@@ -310,7 +310,7 @@
       "required": false,
       "sha256": "9ec51a292f8d27c8498e7fbdc4cd55c4b129ca5922f26b8477ba0d146571a573",
       "size": 1450,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/eatinganimation-9ec51a292f8d27c8498e7fbdc4cd55c4b129ca5922f26b8477ba0d146571a573.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/eatinganimation-9ec51a292f8d27c8498e7fbdc4cd55c4b129ca5922f26b8477ba0d146571a573.hmod",
       "version": "0.2.0"
     },
     {
@@ -320,7 +320,7 @@
       "required": true,
       "sha256": "21b36ba5a33aaa8eae802d3db4159d3e006edddc1b512344b1c0b7d3009ffdfb",
       "size": 2612055,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/emojiful-21b36ba5a33aaa8eae802d3db4159d3e006edddc1b512344b1c0b7d3009ffdfb.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/emojiful-21b36ba5a33aaa8eae802d3db4159d3e006edddc1b512344b1c0b7d3009ffdfb.hmod",
       "version": "0.4.1"
     },
     {
@@ -330,7 +330,7 @@
       "required": true,
       "sha256": "6fe93d0d68f545d8227dd7f60fa9053319b481ab9b990f76986a7aa4294a05d0",
       "size": 3313,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/equipment_audit-6fe93d0d68f545d8227dd7f60fa9053319b481ab9b990f76986a7aa4294a05d0.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/equipment_audit-6fe93d0d68f545d8227dd7f60fa9053319b481ab9b990f76986a7aa4294a05d0.hmod",
       "version": "0.1.0"
     },
     {
@@ -340,7 +340,7 @@
       "required": false,
       "sha256": "9b6e72bc2996dc22bdf8a91fac56f94998ef275ffad76be1494de9250d6d2c5a",
       "size": 7015,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/firstpersonmodel_horizon-9b6e72bc2996dc22bdf8a91fac56f94998ef275ffad76be1494de9250d6d2c5a.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/firstpersonmodel_horizon-9b6e72bc2996dc22bdf8a91fac56f94998ef275ffad76be1494de9250d6d2c5a.hmod",
       "version": "0.3.0"
     },
     {
@@ -350,7 +350,7 @@
       "required": true,
       "sha256": "d403e2b0b45ac8360d15f39e4ad5ec7384ceb3f258e250c7ea7091bfd209b37b",
       "size": 289784,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/forestry-d403e2b0b45ac8360d15f39e4ad5ec7384ceb3f258e250c7ea7091bfd209b37b.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/forestry-d403e2b0b45ac8360d15f39e4ad5ec7384ceb3f258e250c7ea7091bfd209b37b.hmod",
       "version": "0.1.1"
     },
     {
@@ -360,7 +360,7 @@
       "required": true,
       "sha256": "bc4cea5f7b6c32c506673fedf5744a866aa0bd85215b8bb3596c9e671e652def",
       "size": 18176,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/gravestone_core-bc4cea5f7b6c32c506673fedf5744a866aa0bd85215b8bb3596c9e671e652def.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/gravestone_core-bc4cea5f7b6c32c506673fedf5744a866aa0bd85215b8bb3596c9e671e652def.hmod",
       "version": "1.1.0"
     },
     {
@@ -370,7 +370,7 @@
       "required": true,
       "sha256": "317cbf78f98615744b35124a55b7fc8496f76ce089da05edae2fea5b09edbe68",
       "size": 30792,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/horizon_gensokyo_legacy-317cbf78f98615744b35124a55b7fc8496f76ce089da05edae2fea5b09edbe68.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/horizon_gensokyo_legacy-317cbf78f98615744b35124a55b7fc8496f76ce089da05edae2fea5b09edbe68.hmod",
       "version": "0.1.3"
     },
     {
@@ -380,7 +380,7 @@
       "required": true,
       "sha256": "7a54b386e15d776c298b2ef8098682fd9f786eb1940ae5130d7692617316259f",
       "size": 9162,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/horizon_hugs-7a54b386e15d776c298b2ef8098682fd9f786eb1940ae5130d7692617316259f.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/horizon_hugs-7a54b386e15d776c298b2ef8098682fd9f786eb1940ae5130d7692617316259f.hmod",
       "version": "0.1.0"
     },
     {
@@ -390,7 +390,7 @@
       "required": true,
       "sha256": "d823ec989c3b79c07db797ba16f71e6c188305dda68b761dc50bc4b89c63eafc",
       "size": 1740,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/horizon_multiplayer_sleep-d823ec989c3b79c07db797ba16f71e6c188305dda68b761dc50bc4b89c63eafc.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/horizon_multiplayer_sleep-d823ec989c3b79c07db797ba16f71e6c188305dda68b761dc50bc4b89c63eafc.hmod",
       "version": "0.2.0"
     },
     {
@@ -400,7 +400,7 @@
       "required": true,
       "sha256": "7257e849f8870cee4c91a8e8052a69d47ae7b0392c1f2df6596f64eadf41c06d",
       "size": 5163,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/horizon_old_combat_mod-7257e849f8870cee4c91a8e8052a69d47ae7b0392c1f2df6596f64eadf41c06d.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/horizon_old_combat_mod-7257e849f8870cee4c91a8e8052a69d47ae7b0392c1f2df6596f64eadf41c06d.hmod",
       "version": "0.2.0"
     },
     {
@@ -410,7 +410,7 @@
       "required": false,
       "sha256": "730550253890c3d1461bcc6f7dcc9987b996366973ca4976455111feff30f3b2",
       "size": 135725,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/horizonmatica-730550253890c3d1461bcc6f7dcc9987b996366973ca4976455111feff30f3b2.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/horizonmatica-730550253890c3d1461bcc6f7dcc9987b996366973ca4976455111feff30f3b2.hmod",
       "version": "0.4.0"
     },
     {
@@ -420,7 +420,7 @@
       "required": false,
       "sha256": "f60ebcec460fb867dec53d20599a1bdfb1e9e14932255a99db31ffc16170fec0",
       "size": 5626,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/invis_armor-f60ebcec460fb867dec53d20599a1bdfb1e9e14932255a99db31ffc16170fec0.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/invis_armor-f60ebcec460fb867dec53d20599a1bdfb1e9e14932255a99db31ffc16170fec0.hmod",
       "version": "0.2.1"
     },
     {
@@ -430,7 +430,7 @@
       "required": true,
       "sha256": "0c174019452a8a7aa26c47892d5f6352383f6b3812465900f50e139fae9aae23",
       "size": 228851,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/jade-0c174019452a8a7aa26c47892d5f6352383f6b3812465900f50e139fae9aae23.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/jade-0c174019452a8a7aa26c47892d5f6352383f6b3812465900f50e139fae9aae23.hmod",
       "version": "26.3.9"
     },
     {
@@ -440,8 +440,18 @@
       "required": true,
       "sha256": "edbf8218d923a5fb5dc920a257980a93121d0fe133aaff1780fc0cfc25f39c43",
       "size": 9880616,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/johnny_rebel_music_discs-edbf8218d923a5fb5dc920a257980a93121d0fe133aaff1780fc0cfc25f39c43.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/johnny_rebel_music_discs-edbf8218d923a5fb5dc920a257980a93121d0fe133aaff1780fc0cfc25f39c43.hmod",
       "version": "0.1.1"
+    },
+    {
+      "id": "json_changelog",
+      "kind": "native",
+      "platform": null,
+      "required": true,
+      "sha256": "7bfc2f515b8dcb7bd2ad873032bdb3d43a4082d4ec8f352c041a8347597c847a",
+      "size": 1846,
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/json_changelog-7bfc2f515b8dcb7bd2ad873032bdb3d43a4082d4ec8f352c041a8347597c847a.hmod",
+      "version": "0.1.0"
     },
     {
       "id": "justenoughitems",
@@ -450,7 +460,7 @@
       "required": true,
       "sha256": "7f623d2ee107fb1b18e1c299d2bb9b7767a486f8fdda3a67f7d4c8803fe648fb",
       "size": 127291,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/justenoughitems-7f623d2ee107fb1b18e1c299d2bb9b7767a486f8fdda3a67f7d4c8803fe648fb.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/justenoughitems-7f623d2ee107fb1b18e1c299d2bb9b7767a486f8fdda3a67f7d4c8803fe648fb.hmod",
       "version": "1.3.0"
     },
     {
@@ -460,7 +470,7 @@
       "required": true,
       "sha256": "515b2383da7459ccae0608a461aaa40d805c8f770d953d462981ddad18ab0428",
       "size": 214938,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/kappa_tech-515b2383da7459ccae0608a461aaa40d805c8f770d953d462981ddad18ab0428.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/kappa_tech-515b2383da7459ccae0608a461aaa40d805c8f770d953d462981ddad18ab0428.hmod",
       "version": "0.4.1"
     },
     {
@@ -470,7 +480,7 @@
       "required": true,
       "sha256": "2aa9e2cad36112646d75c410ccdf2349bc7325a43d77754c8e6c6f77f805625c",
       "size": 828486,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/lunatic-2aa9e2cad36112646d75c410ccdf2349bc7325a43d77754c8e6c6f77f805625c.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/lunatic-2aa9e2cad36112646d75c410ccdf2349bc7325a43d77754c8e6c6f77f805625c.hmod",
       "version": "0.14.11"
     },
     {
@@ -480,7 +490,7 @@
       "required": false,
       "sha256": "4416c8f5a7e19176183934ae463699f0c4c782e5ccc6b7b3a6cb9c99df6d6ea2",
       "size": 34132,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/minimap-4416c8f5a7e19176183934ae463699f0c4c782e5ccc6b7b3a6cb9c99df6d6ea2.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/minimap-4416c8f5a7e19176183934ae463699f0c4c782e5ccc6b7b3a6cb9c99df6d6ea2.hmod",
       "version": "2.1.2"
     },
     {
@@ -490,7 +500,7 @@
       "required": true,
       "sha256": "47391ea939a7504865e1a3c1f1dbaca0e7e79cbf60b78ba8f7ba7da23ed649b7",
       "size": 58598,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/misogynist_unexpansion_native-47391ea939a7504865e1a3c1f1dbaca0e7e79cbf60b78ba8f7ba7da23ed649b7.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/misogynist_unexpansion_native-47391ea939a7504865e1a3c1f1dbaca0e7e79cbf60b78ba8f7ba7da23ed649b7.hmod",
       "version": "0.20.5+sdk.1"
     },
     {
@@ -500,7 +510,7 @@
       "required": false,
       "sha256": "2d01587940a32f69ee8659ebedb1d54084fb6f4c04d2bbbc029d051723d2d8df",
       "size": 18405,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/misogynistic_lighting-2d01587940a32f69ee8659ebedb1d54084fb6f4c04d2bbbc029d051723d2d8df.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/misogynistic_lighting-2d01587940a32f69ee8659ebedb1d54084fb6f4c04d2bbbc029d051723d2d8df.hmod",
       "version": "0.3.0"
     },
     {
@@ -510,7 +520,7 @@
       "required": true,
       "sha256": "bd1ff98008ecdd5b14ef578f897a3c05f0d5123e73fed2ff9deadaf6b492aad9",
       "size": 16582,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/naturescompass_native-bd1ff98008ecdd5b14ef578f897a3c05f0d5123e73fed2ff9deadaf6b492aad9.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/naturescompass_native-bd1ff98008ecdd5b14ef578f897a3c05f0d5123e73fed2ff9deadaf6b492aad9.hmod",
       "version": "1.9.7-horizon.3"
     },
     {
@@ -520,7 +530,7 @@
       "required": true,
       "sha256": "b070606640f5c18c72c7ef5acd6b04afdc9aa0f5eeab6154750b53b1b970c71f",
       "size": 3651,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/no_copper-b070606640f5c18c72c7ef5acd6b04afdc9aa0f5eeab6154750b53b1b970c71f.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/no_copper-b070606640f5c18c72c7ef5acd6b04afdc9aa0f5eeab6154750b53b1b970c71f.hmod",
       "version": "0.2.0"
     },
     {
@@ -530,7 +540,7 @@
       "required": false,
       "sha256": "13af18a7f00d4e333bb8125670542de7f2214311524b4b85ba2a5633f567c03c",
       "size": 35064,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/rust_edition_logo-13af18a7f00d4e333bb8125670542de7f2214311524b4b85ba2a5633f567c03c.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/rust_edition_logo-13af18a7f00d4e333bb8125670542de7f2214311524b4b85ba2a5633f567c03c.hmod",
       "version": "0.1.0"
     },
     {
@@ -540,7 +550,7 @@
       "required": true,
       "sha256": "a369626b22906bf5fd811d03d7c8759c9c08319862b503fe6c0f7b9f24612d87",
       "size": 29466,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/tectonic_horizon-a369626b22906bf5fd811d03d7c8759c9c08319862b503fe6c0f7b9f24612d87.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/tectonic_horizon-a369626b22906bf5fd811d03d7c8759c9c08319862b503fe6c0f7b9f24612d87.hmod",
       "version": "0.4.0"
     },
     {
@@ -550,7 +560,7 @@
       "required": true,
       "sha256": "9472adbce1db07491601450e95a01c6c72fd66d87714acba8c4d39b10b47f014",
       "size": 148353,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/thkaguyamod_native-9472adbce1db07491601450e95a01c6c72fd66d87714acba8c4d39b10b47f014.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/thkaguyamod_native-9472adbce1db07491601450e95a01c6c72fd66d87714acba8c4d39b10b47f014.hmod",
       "version": "0.6.1+sdk.1"
     },
     {
@@ -560,7 +570,7 @@
       "required": true,
       "sha256": "570d864d4c5b6236363f00f082dbf9ae21d078b91d31ec6bc074c0a9c3cc061f",
       "size": 185302,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/thmobs_native-570d864d4c5b6236363f00f082dbf9ae21d078b91d31ec6bc074c0a9c3cc061f.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/thmobs_native-570d864d4c5b6236363f00f082dbf9ae21d078b91d31ec6bc074c0a9c3cc061f.hmod",
       "version": "0.9.10"
     },
     {
@@ -570,7 +580,7 @@
       "required": false,
       "sha256": "55f44ff4b447f4f9dc7fad36289746c3366b591b9efbb38cfaef436cdff91ce5",
       "size": 50439,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/voicechat-55f44ff4b447f4f9dc7fad36289746c3366b591b9efbb38cfaef436cdff91ce5.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/voicechat-55f44ff4b447f4f9dc7fad36289746c3366b591b9efbb38cfaef436cdff91ce5.hmod",
       "version": "1.1.0"
     },
     {
@@ -580,7 +590,7 @@
       "required": true,
       "sha256": "455f86f858d6f2ce8f7dbf8d1bc6e926eee4d2a2b6281aae4cdf41183a44a553",
       "size": 29280,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/voicechat_server-455f86f858d6f2ce8f7dbf8d1bc6e926eee4d2a2b6281aae4cdf41183a44a553.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/voicechat_server-455f86f858d6f2ce8f7dbf8d1bc6e926eee4d2a2b6281aae4cdf41183a44a553.hmod",
       "version": "1.2.0"
     },
     {
@@ -590,7 +600,7 @@
       "required": true,
       "sha256": "02ba7f77c4220da0b3af2372519e2942a414b09081c7fd58230386e2cb565eed",
       "size": 40058,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/worldedit-02ba7f77c4220da0b3af2372519e2942a414b09081c7fd58230386e2cb565eed.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/worldedit-02ba7f77c4220da0b3af2372519e2942a414b09081c7fd58230386e2cb565eed.hmod",
       "version": "1.3.0+fork.1"
     },
     {
@@ -600,7 +610,7 @@
       "required": true,
       "sha256": "eddc3f73f144c37c9a4aaab74934658690b6cbd553ab2bf88e19b5ff834c07b2",
       "size": 39425,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/yukari_gap_native-eddc3f73f144c37c9a4aaab74934658690b6cbd553ab2bf88e19b5ff834c07b2.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/yukari_gap_native-eddc3f73f144c37c9a4aaab74934658690b6cbd553ab2bf88e19b5ff834c07b2.hmod",
       "version": "0.9.2+sdk.3"
     },
     {
@@ -610,7 +620,7 @@
       "required": false,
       "sha256": "6ddbba8ff01495afc0db5aab2482303d9b1911e68381a43dcab4a62b801fe302",
       "size": 21490,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/zoom-6ddbba8ff01495afc0db5aab2482303d9b1911e68381a43dcab4a62b801fe302.hmod",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/zoom-6ddbba8ff01495afc0db5aab2482303d9b1911e68381a43dcab4a62b801fe302.hmod",
       "version": "3.0.4"
     },
     {
@@ -620,7 +630,7 @@
       "required": true,
       "sha256": "e602e0f79080e988df0ab1c9ce2ec9c11325c3d808fbae3230ad1cfd4942acc4",
       "size": 500008,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/libopus-e602e0f79080e988df0ab1c9ce2ec9c11325c3d808fbae3230ad1cfd4942acc4.dll",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/libopus-e602e0f79080e988df0ab1c9ce2ec9c11325c3d808fbae3230ad1cfd4942acc4.dll",
       "version": "1.6.1-2"
     },
     {
@@ -630,7 +640,7 @@
       "required": true,
       "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
       "size": 1945,
-      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-305f431a7a20e1e0f28c/opus_license-01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551.txt",
+      "url": "https://github.com/eltanschauung/horizon/releases/download/sync-90cdc16718d1083abd20/opus_license-01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551.txt",
       "version": "1.6.1-2"
     }
   ],
