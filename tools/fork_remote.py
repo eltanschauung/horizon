@@ -33,6 +33,27 @@ def allowed(name):
             and not any(part in {'', '.', '..'} or '\\' in part or '\0' in part for part in parts[3:]))
 
 
+def stale_files(root, files):
+    """Compare the expanded runtime too, including removed files in retained mods."""
+    native = root / 'bin/horizon-native-mods'
+    if native.parent.is_symlink() or native.is_symlink():
+        raise ValueError('Refusing linked native runtime')
+    if native.exists() and not any(n.startswith('bin/horizon-native-mods/') for n in files):
+        raise ValueError('Missing native runtime inventory')
+    stale = []
+    for folder, pattern in [(native, '**/*'), (root/'horizon-native-mods', '*.hmod'),
+                            (root/'horizon-mods', '*.hmod')]:
+        if folder.is_symlink():
+            raise ValueError('Refusing linked package folder')
+        for path in folder.glob(pattern):
+            if path.is_symlink():
+                raise ValueError('Refusing symlink in managed packages')
+            name = path.relative_to(root).as_posix()
+            if path.is_file() and allowed(name) and name not in files:
+                stale.append(name)
+    return sorted(stale)
+
+
 def players(status):
     game=(status.get('sample')or{}).get('game')
     if status.get('phase')!='running' or not isinstance(game,dict) or not isinstance(game.get('players'),list):
@@ -117,6 +138,9 @@ def execute(payload):
     before=status();online=players(before)
     matches={n:(root/n).is_file()and sha(root/n)==value for n,value in payload['files'].items()}
     report={'apply':payload['apply'],'players':len(online),'artifacts_match':all(matches.values()),'packages_match':all(v for n,v in matches.items()if n.startswith(('horizon-mods/','horizon-native-mods/'))),'changed':[n for n,same in matches.items()if not same],'phase':before['phase']}
+    extras = stale_files(root, payload['files'])
+    if extras:
+        report.update(artifacts_match=False, packages_match=False, removed=extras)
     packages = [n for n in payload['files'] if n.startswith(('horizon-mods/', 'horizon-native-mods/'))]
     if not payload['apply']:
         report['worldgen_bundles'] = [str(path) for path in
@@ -135,9 +159,6 @@ def execute(payload):
         cmd=[str(path)]
         subprocess.run(cmd+[flag],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True,timeout=30)
     backup=root/'backups'/('workflow-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
-    extras=[]
-    for folder,suffix in [('horizon-native-mods','*.hmod'),('horizon-mods','*.hmod')]:
-        extras.extend(str(p.relative_to(root))for p in(root/folder).glob(suffix)if str(p.relative_to(root))not in payload['files'])
     config=root/'horizon-mods.txt'
     if config.is_symlink():raise ValueError('Refusing symlink mod settings')
     settings, enabled = content_defaults(config, (stage/n for n in payload['files'] if n.startswith(('horizon-mods/', 'horizon-native-mods/'))))
@@ -163,7 +184,7 @@ def execute(payload):
             else:
                 written_bundles[path] = None
             install_mod_settings(path, contents)
-        if bundles and cache.exists():
+        if (bundles or extras) and cache.exists():
             backup.mkdir(parents=True, exist_ok=True)
             # The pinned loader does not include these inputs in its cache key.
             cache.rename(saved_cache)
@@ -179,6 +200,8 @@ def execute(payload):
             game=(current.get('sample')or{}).get('game')or{}
             if current.get('phase')=='running'and game.get('tps',0)>=18:
                 if any(sha(root/n)!=v for n,v in payload['files'].items()):raise RuntimeError('Post-deploy package mismatch')
+                if stale_files(root, payload['files']):
+                    raise RuntimeError('Unexpected deployed package files')
                 return dict(report,phase='running',packages_match=True,artifacts_match=True,tps=game['tps'],crashes=current['crashes'],backup=str(backup),enabled_content=enabled)
             time.sleep(2)
         raise RuntimeError('Updated server did not become healthy within 120 seconds')
