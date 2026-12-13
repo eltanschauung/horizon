@@ -44,6 +44,18 @@ def source_members(repo, revision, ids):
         if (meta['id'], kind) in ids:
             roots[path.parent] = (meta['id'], kind)
 
+    # Combined native mods keep data and assets in a sibling content project.
+    # Bind only matching sibling IDs, leaving separate dependency packs alone.
+    for root, package in list(roots.items()):
+        if root.name != 'sdk':
+            continue
+        content = root.parent / 'content'
+        metadata = content / 'horizon-mod.toml'
+        if metadata in tracked:
+            sibling = tomllib.loads(git(repo, 'show', f'{revision}:{metadata}').decode())
+            if sibling['id'] == package[0]:
+                roots[content] = package
+
     files = defaultdict(dict)
     complete = {package: ('src/',) if package[1] == 'native' else ('assets/', 'data/')
                 for package in roots.values()}

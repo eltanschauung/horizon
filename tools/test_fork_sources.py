@@ -59,6 +59,23 @@ class SourceAuditTests(unittest.TestCase):
         self.assertEqual(report['archive_only'], ['untracked'])
         self.assertEqual(report['source_verified']['biomesoplenty']['members'], 1)
 
+    def test_combined_native_requires_sibling_content(self):
+        block = 'data/legacy/horizon/block/bamboo.json'
+        assets = 'assets/legacy/blockstates/bamboo.json'
+        self.revisions['mods_revision'] = self.commit('horizon-mods', 'Split package', {
+            'native/legacy/sdk/horizon-mod.toml': 'id = "legacy"',
+            'native/legacy/sdk/src/lib.rs': 'register',
+            'native/legacy/content/horizon-mod.toml': 'id = "legacy"',
+            'native/legacy/content/' + block: '{}',
+            'native/legacy/content/' + assets: '{}',
+        })
+        files = {'src/lib.rs': 'register', block: '{}', assets: '{}'}
+        for missing in (block, assets):
+            with self.assertRaisesRegex(ValueError, missing):
+                self.verify(self.package('legacy', 'native',
+                                         {k: v for k, v in files.items() if k != missing}))
+        self.verify(self.package('legacy', 'native', files))
+
     def test_stale_deleted_sdk_source_is_rejected(self):
         self.revisions['lunatic_revision'] = self.commit('Lunatic', 'Retain one module', {
             'sdk/horizon-mod.toml': 'id = "lunatic"',
