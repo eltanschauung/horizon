@@ -64,8 +64,10 @@ pub fn refresh() -> Option<News> {
         return None;
     }
     let dst = path();
-    if let Some(bytes) = fs::File::open(&dst).ok().and_then(bounded)
-        && format!("{:x}", Sha256::digest(&bytes)) == expected
+    if let Some(bytes) = fs::File::open(&dst)
+        .ok()
+        .and_then(bounded)
+        .filter(|bytes| format!("{:x}", Sha256::digest(bytes)) == expected)
     {
         return parse(&bytes);
     }
