@@ -6,6 +6,14 @@
   ],
   "entries": [
     {
+      "heading": "13/12/2026 - Horizon Mods - 5eb04685",
+      "changes": [
+        "Added Gensokyo map dimension; check /bant/ for portal dimensions",
+        "Fixed fairies dropping Johnny Rebel music discs, fixed malformed server messages, added bug fixes and quality of life changes",
+        "Updated Kappa Tech to beta 0.6.2 and Alice Dolls Restringed to 0.47.5"
+      ]
+    },
+    {
       "heading": "12/12/2026 - Horizon Mods - 8c0f2e2f2a",
       "changes": [
         "Bug fixes, quality of life changes for Magic Brooms, restored missing sounds for Touhou mob attacks and projectile collisions",
