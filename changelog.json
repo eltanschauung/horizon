@@ -6,6 +6,13 @@
   ],
   "entries": [
     {
+      "heading": "13/13/2026 - Horizon Mods - 77ae6007",
+      "changes": [
+        "Fixed the Gensokyo dimension spawning hundreds of Ocelots",
+        "Updated Kappa Tech and Alice Dolls Restringed"
+      ]
+    },
+    {
       "heading": "13/12/2026 - Horizon Mods - 5eb04685",
       "changes": [
         "Added Gensokyo map dimension; check /bant/ for portal dimensions",
