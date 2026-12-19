@@ -6,6 +6,26 @@
   ],
   "entries": [
     {
+      "heading": "19/12/2026 - Horizon Mods - 5603a9e5",
+      "changes": [
+        "Added the Kappa Guide to JEI under its own name",
+        "Added a Kappa Guide recipe using a book and Kappa Alloy",
+        "The Kappa Guide turns into a readable book in your inventory",
+        "Updated Kappa Tech to beta 0.13.0 and added the VEXP Converter",
+        "Updated Curios Horizon to 0.1.3",
+        "Updated Touhou Items to 0.9.0",
+        "Updated Alice Dolls Restringed to 0.50.0",
+        "Added nine extension slots to dolls",
+        "Added remote control for Nitori within 64 blocks",
+        "Added Backpacks 0.1.0 with 54 storage slots",
+        "Craft a backpack with string, leather and a chest",
+        "Press N to open a backpack worn in your back slot",
+        "Updated Yukari Gaps to beta 0.11.0",
+        "Shared gaps stay locked until you find them",
+        "Gap travel spends one VEXP level to halve hunger cost, damage and effect duration"
+      ]
+    },
+    {
       "heading": "13/13/2026 - Horizon Mods - 77ae6007",
       "changes": [
         "Fixed the Gensokyo dimension spawning hundreds of Ocelots",
