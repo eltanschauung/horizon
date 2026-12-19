@@ -2455,7 +2455,18 @@ pub fn preparer(
                 assets_folder(resolved, &chosen, &version, log)
             } else {
                 match resolved? {
-                    sources::Resolved::Folder(dir) => dir,
+                    sources::Resolved::Folder(dir) => {
+                        // A pinned client jar alone does not guarantee a usable install.
+                        // Linked layouts may point into a third-party launcher: never repair there.
+                        if let Err(reason) = prepare::artifacts::check_install_libraries(&dir, &version) {
+                            log(format!("{reason}. Trying Horizon's own Mojang download."));
+                            download_for_horizon(&pins, &own, &fetch, log)
+                                .map_err(|e| reason + &e)?;
+                            own
+                        } else {
+                            dir
+                        }
+                    }
                     sources::Resolved::NotFound(checked) => {
                         let not_found = sources::not_found(&version, &checked, minecraft);
                         download_for_horizon(&pins, &own, &fetch, log)

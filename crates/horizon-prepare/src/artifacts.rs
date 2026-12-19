@@ -344,6 +344,24 @@ fn has_libraries(files: &GameFiles) -> bool {
     })
 }
 
+/// Validate a resolved launcher installation without importing or repairing it.
+/// Use the same platform filters, classifier paths and optional transports as import.
+pub fn check_install_libraries(folder: &Path, version: &str) -> Result<(), String> {
+    let manifest = read_json(&folder.join(format!("versions/{version}/{version}.json")))?;
+    for (name, artifact) in client_library_artifacts(&manifest)? {
+        let (path, expected) = artifact_fields(artifact)?;
+        let relative = safe_relative(path).ok_or("Unsafe library path")?;
+        let file = launcher_library(folder, name, &relative);
+        if runs_without(name) && !file.is_file() {
+            continue;
+        }
+        if !file.is_file() || digest(&file, "sha1").as_deref() != Ok(expected) {
+            return Err(format!("Missing or invalid Minecraft library: {path}"));
+        }
+    }
+    Ok(())
+}
+
 /// A Maven name's path in a repository: `com.mojang:minecraft:26.3:client` is
 /// `com/mojang/minecraft/26.3/minecraft-26.3-client.jar`. Prism Launcher keeps a native's
 /// classifier in the artifact name (`org.lwjgl:lwjgl-freetype-natives-linux:3.4.3`), which this
@@ -2290,6 +2308,25 @@ mod tests {
 
         install(&launcher, true);
         assert_eq!(game_files(Some(&instance), "9.9").folder, launcher);
+    }
+
+    #[test]
+    fn install_library_check_is_read_only_and_rejects_corruption() {
+        let fixture = Imports::new();
+        let root = &fixture.source;
+        let imported = fixture.imported(root);
+        let version = root.join("versions/9.9");
+        fs::create_dir_all(&version).unwrap();
+        fs::copy(imported.join("manifest.json"), version.join("9.9.json")).unwrap();
+        let file = root.join("libraries/client.jar");
+        assert!(check_install_libraries(root, "9.9").is_err());
+        assert!(!file.exists());
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, b"broken library").unwrap();
+        assert!(check_install_libraries(root, "9.9").is_err());
+        assert_eq!(fs::read(&file).unwrap(), b"broken library");
+        fs::write(&file, b"client library").unwrap();
+        check_install_libraries(root, "9.9").unwrap();
     }
 
     #[test]
