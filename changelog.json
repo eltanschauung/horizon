@@ -6,6 +6,18 @@
   ],
   "entries": [
     {
+      "heading": "25/12/2026 - Horizon Mods - c12c774e",
+      "changes": [
+        "Added Coreprotect",
+        "Updated Alice Dolls Restringed to 0.58.1",
+        "Updated Kappa Tech to beta 0.20.2",
+        "Updated Touhou Items to 0.12.1",
+        "Updated Misogynist Unexpansion to 0.21.0",
+        "Updated Build Tweaks to 0.2.0",
+        "Updated Block Variety to 0.9.4"
+      ]
+    },
+    {
       "heading": "19/12/2026 - Horizon Mods - 2b825ac8",
       "changes": [
         "Added the Kappa Guide to JEI under its own name",
